@@ -194,7 +194,7 @@ float Evaluate(const Mat &simmat, const Mat &mask, const File &csv, const QStrin
     float result = -1;
 
     // Make comparisons
-    std::vector<Comparison> comparisons; comparisons.reserve(simmat.rows*simmat.cols);
+    std::vector<Comparison> comparisons; comparisons.reserve(size_t(simmat.rows)*size_t(simmat.cols));
 
     // Flags rows as being mated or non-mated searches
     // Positive value: mated search, negative value: non-mated search
@@ -323,7 +323,7 @@ float Evaluate(const Mat &simmat, const Mat &mask, const File &csv, const QStrin
     lines.append("Metadata,"+QString::number(simmat.rows)+",Probe");
     lines.append("Metadata,"+QString::number(genuineCount)+",Genuine");
     lines.append("Metadata,"+QString::number(impostorCount)+",Impostor");
-    lines.append("Metadata,"+QString::number(simmat.cols*simmat.rows-(genuineCount+impostorCount))+",Ignored");
+    lines.append("Metadata,"+QString::number(qint64(simmat.cols)*qint64(simmat.rows)-(genuineCount+impostorCount))+",Ignored");
 
     QString filePath = Globals->path;
     if (matches != 0 && EERIndex != 0) {
@@ -1236,6 +1236,7 @@ void EvalRegression(const TemplateList predicted, const TemplateList truth, QStr
     float rms = 0.f, mae = 0.f;
     CorrelationCounter cc;
     HistogramTable ht;
+    int samples = 0;
     for (int i=0; i<predicted.size(); i++) {
         if (predicted[i].file.name != truth[i].file.name)
             qFatal("Input order mismatch.");
@@ -1247,7 +1248,13 @@ void EvalRegression(const TemplateList predicted, const TemplateList truth, QStr
             mae += fabsf(pred - gt) / predicted.size();
             cc.add_sample(pred, gt);
             ht.add_sample(pred, gt);
+            samples++;
         }
+    }
+
+    if (samples == 0) {
+        qWarning("EvalRegression: no template has both %s and %s.", qPrintable(predictedProperty), qPrintable(truthProperty));
+        return;
     }
 
     if (generatePlot) {
@@ -1287,7 +1294,7 @@ void EvalRegression(const QString &predictedGallery, const QString &truthGallery
         truthProperty = predictedProperty;
 
     if (truthProperty.isEmpty())
-        predictedProperty = "Regressand";
+        truthProperty = "Regressand";
 
     const TemplateList predicted(TemplateList::fromGallery(predictedGallery));
     if (predictedGallery == truthGallery) {
