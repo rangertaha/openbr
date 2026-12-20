@@ -42,7 +42,7 @@ int OpenCVUtils::getFourcc()
                                              recovered_string[2].toLatin1(),
                                              recovered_string[3].toLatin1());
         }
-        else if (recovered_string.compare("-1")) fourcc = -1;
+        else if (recovered_string.compare("-1") == 0) fourcc = -1;
     }
     return fourcc;
 }
@@ -363,10 +363,9 @@ float OpenCVUtils::overlap(const Rect &rect1, const Rect &rect2) {
     float right = min(rect1.x + rect1.width, rect2.x + rect2.width);
     float bottom = min(rect1.y + rect1.height, rect2.y + rect2.height);
 
-    float overlap = (right - left + 1) * (top - bottom + 1) / max(rect1.width * rect1.height, rect2.width * rect2.height);
-    if (overlap < 0)
+    if ((right <= left) || (bottom <= top))
         return 0;
-    return overlap;
+    return (right - left) * (bottom - top) / max(rect1.width * rect1.height, rect2.width * rect2.height);
 }
 
 float OpenCVUtils::overlap(const QRectF &rect1, const QRectF &rect2) {
@@ -375,10 +374,9 @@ float OpenCVUtils::overlap(const QRectF &rect1, const QRectF &rect2) {
     float right = min(rect1.x() + rect1.width(), rect2.x() + rect2.width());
     float bottom = min(rect1.y() + rect1.height(), rect2.y() + rect2.height());
 
-    float overlap = (right - left + 1) * (top - bottom + 1) / max(rect1.width() * rect1.height(), rect2.width() * rect2.height());
-    if (overlap < 0)
+    if ((right <= left) || (bottom <= top))
         return 0;
-    return overlap;
+    return (right - left) * (bottom - top) / max(rect1.width() * rect1.height(), rect2.width() * rect2.height());
 }
 
 QString OpenCVUtils::rotatedRectToString(const RotatedRect &rotatedRect)
@@ -405,15 +403,15 @@ cv::RotatedRect OpenCVUtils::rotateRectFromString(const QString &string, bool *o
 
     cv::RotatedRect result;
     result.center.x = words[0].toFloat(ok);
-    if (!ok) return cv::RotatedRect();
+    if (!*ok) return cv::RotatedRect();
     result.center.y = words[1].toFloat(ok);
-    if (!ok) return cv::RotatedRect();
+    if (!*ok) return cv::RotatedRect();
     result.size.width = words[2].toFloat(ok);
-    if (!ok) return cv::RotatedRect();
+    if (!*ok) return cv::RotatedRect();
     result.size.height = words[3].toFloat(ok);
-    if (!ok) return cv::RotatedRect();
+    if (!*ok) return cv::RotatedRect();
     result.angle = words[4].toFloat(ok);
-    if (!ok) return cv::RotatedRect();
+    if (!*ok) return cv::RotatedRect();
 
     *ok = true;
     return result;
