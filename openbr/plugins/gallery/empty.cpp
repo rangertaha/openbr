@@ -94,13 +94,15 @@ class EmptyGallery : public Gallery
         // Enrolling a null file is used as an idiom to initialize an algorithm
         if (file.name.isEmpty()) return;
 
+        QMutexLocker diskLocker(&diskLock); // Windows prefers to crash when writing to disk in parallel
+
         const QString newFormat = file.get<QString>("newFormat",QString());
         QString destination = file.name + "/" + (file.getBool("preservePath") ? t.file.path()+"/" : QString());
         const bool enumerate = file.get<bool>("enumerate",false);
-        destination += t.file.baseName() + (enumerate ? "_"+QString::number(filesWritten++) : QString());
-        destination += newFormat.isEmpty() ? t.file.suffix() : newFormat;
-
-        QMutexLocker diskLocker(&diskLock); // Windows prefers to crash when writing to disk in parallel
+        QString baseName = QFileInfo(t.file.name).completeBaseName();
+        if (baseName.isEmpty()) baseName = t.file.baseName();
+        destination += baseName + (enumerate ? "_"+QString::number(filesWritten++) : QString());
+        destination += newFormat.isEmpty() ? (t.file.suffix().isEmpty() ? QString() : "."+t.file.suffix()) : newFormat;
         if (t.isNull()) {
             QtUtils::copyFile(t.file.resolved(), destination);
         } else {

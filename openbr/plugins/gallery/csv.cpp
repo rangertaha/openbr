@@ -134,33 +134,57 @@ class csvGallery : public FileGallery
         f.close();
     }
 
+    // Missing trailing columns come back as an invalid QVariant
+    static QVariant valueAt(const CSVHeader &header, const QVariantList &values, const QString &subKey)
+    {
+        const int index = header.subKeys.indexOf(subKey);
+        return index < 0 ? QVariant() : values.value(header.indices[index]);
+    }
+
+    static bool hasSubKeys(const CSVHeader &header, const QStringList &subKeys)
+    {
+        foreach (const QString &subKey, subKeys)
+            if (!header.subKeys.contains(subKey))
+                return false;
+        return true;
+    }
+
     void setValuesFromHeaders(File &f, const CSVHeaderList &headers, const QVariantList &values)
     {
         foreach (const CSVHeader &header, headers) {
             if (header.indices.size() == 1) {
+                const QVariant value = values.value(header.indices.first());
+                if (!value.isValid())
+                    continue;
                 if (header.key == "Rects")
-                    foreach(const QVariant &rect, values[header.indices.first()].toList())
+                    foreach(const QVariant &rect, value.toList())
                         f.appendRect(rect.toRectF());
                 else if (header.key == "Points")
-                    foreach(const QVariant &point, values[header.indices.first()].toList())
+                    foreach(const QVariant &point, value.toList())
                         f.appendPoint(point.toPointF());
                 else {
-                    const QVariant value = values[header.indices.first()];
                     if (!value.canConvert<QString>() || !value.toString().isEmpty())
-                        f.set(header.key, values[header.indices.first()]);
+                        f.set(header.key, value);
                 }
-            } else if (header.indices.size() == 2) { // QPointF
-                const QPointF point(values[header.indices[header.subKeys.indexOf("X")]].toFloat(),
-                                    values[header.indices[header.subKeys.indexOf("Y")]].toFloat());
+            } else if (header.indices.size() == 2 && hasSubKeys(header, QStringList() << "X" << "Y")) { // QPointF
+                const QPointF point(valueAt(header, values, "X").toFloat(),
+                                    valueAt(header, values, "Y").toFloat());
                 f.set(header.key, point);
                 f.appendPoint(point);
-            } else if (header.indices.size() == 4) { // QRectF
-                const QRectF rect(values[header.indices[header.subKeys.indexOf("X")]].toFloat(),
-                                  values[header.indices[header.subKeys.indexOf("Y")]].toFloat(),
-                                  values[header.indices[header.subKeys.indexOf("Width")]].toFloat(),
-                                  values[header.indices[header.subKeys.indexOf("Height")]].toFloat());
+            } else if (header.indices.size() == 4 && hasSubKeys(header, QStringList() << "X" << "Y" << "Width" << "Height")) { // QRectF
+                const QRectF rect(valueAt(header, values, "X").toFloat(),
+                                  valueAt(header, values, "Y").toFloat(),
+                                  valueAt(header, values, "Width").toFloat(),
+                                  valueAt(header, values, "Height").toFloat());
                 f.set(header.key, rect);
                 f.appendRect(rect);
+            } else {
+                // Columns that share a prefix but aren't a point or a rect
+                for (int i=0; i<header.indices.size(); i++) {
+                    const QVariant value = values.value(header.indices[i]);
+                    if (value.isValid() && (!value.canConvert<QString>() || !value.toString().isEmpty()))
+                        f.set(header.key + "_" + header.subKeys[i], value);
+                }
             }
         }
     }
@@ -188,8 +212,12 @@ class csvGallery : public FileGallery
             QMap<QString, File> combinedFiles;
 
             while (!f.atEnd()) {
+                const QByteArray line = f.readLine();
+                if (line.trimmed().isEmpty())
+                    continue;
+
                 QVariantList values;
-                foreach (const QString &value, QtUtils::parse(f.readLine(), ','))
+                foreach (const QString &value, QtUtils::parse(line, ','))
                     values.append(QtUtils::fromString(value));
 
                 const QString name = values.first().toString();
@@ -202,8 +230,12 @@ class csvGallery : public FileGallery
                 templates.append(in);
         } else {
             for (qint64 i = 0; i < this->readBlockSize && !f.atEnd(); i++) {
+                const QByteArray line = f.readLine();
+                if (line.trimmed().isEmpty())
+                    continue;
+
                 QVariantList values;
-                foreach (const QString &value, QtUtils::parse(f.readLine(), ',')) {
+                foreach (const QString &value, QtUtils::parse(line, ',')) {
                     QString s = value;
                     if (s.startsWith("\""))
                         s.replace("\"", "");

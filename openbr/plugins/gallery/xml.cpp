@@ -48,6 +48,13 @@ class xmlGallery : public FileGallery
             BEE::writeSigset(file, files, ignoreMetadata);
     }
 
+    // After an error readNext() returns Invalid forever, so stop here
+    void checkError() const
+    {
+        if (reader.hasError())
+            qFatal("Failed to read %s at line %lld: %s", qPrintable(file.flat()), reader.lineNumber(), qPrintable(reader.errorString()));
+    }
+
     TemplateList readBlock(bool *done)
     {
         if (readOpen())
@@ -67,6 +74,7 @@ class xmlGallery : public FileGallery
                 while (signatureActive)
                 {
                     QXmlStreamReader::TokenType signatureToken = reader.readNext();
+                    checkError();
 
                     // did the signature end?
                     if (signatureToken == QXmlStreamReader::EndElement && reader.name() == "biometric-signature") {
@@ -94,6 +102,7 @@ class xmlGallery : public FileGallery
                         while (true)
                         {
                             QXmlStreamReader::TokenType pToken = reader.readNext();
+                            checkError();
                             if (pToken == QXmlStreamReader::EndElement && reader.name() == "presentation")
                                 break;
 
@@ -131,6 +140,7 @@ class xmlGallery : public FileGallery
             else
             {
                 QXmlStreamReader::TokenType token = reader.readNext();
+                checkError();
 
                 // end of file?
                 if (token == QXmlStreamReader::EndDocument)
