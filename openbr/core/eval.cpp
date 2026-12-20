@@ -1236,6 +1236,7 @@ void EvalRegression(const TemplateList predicted, const TemplateList truth, QStr
     float rms = 0.f, mae = 0.f;
     CorrelationCounter cc;
     HistogramTable ht;
+    int samples = 0;
     for (int i=0; i<predicted.size(); i++) {
         if (predicted[i].file.name != truth[i].file.name)
             qFatal("Input order mismatch.");
@@ -1247,7 +1248,13 @@ void EvalRegression(const TemplateList predicted, const TemplateList truth, QStr
             mae += fabsf(pred - gt) / predicted.size();
             cc.add_sample(pred, gt);
             ht.add_sample(pred, gt);
+            samples++;
         }
+    }
+
+    if (samples == 0) {
+        qWarning("EvalRegression: no template has both %s and %s.", qPrintable(predictedProperty), qPrintable(truthProperty));
+        return;
     }
 
     if (generatePlot) {
@@ -1287,7 +1294,7 @@ void EvalRegression(const QString &predictedGallery, const QString &truthGallery
         truthProperty = predictedProperty;
 
     if (truthProperty.isEmpty())
-        predictedProperty = "Regressand";
+        truthProperty = "Regressand";
 
     const TemplateList predicted(TemplateList::fromGallery(predictedGallery));
     if (predictedGallery == truthGallery) {
