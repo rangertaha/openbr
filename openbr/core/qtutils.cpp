@@ -391,7 +391,7 @@ bool runDot(const QString &file)
     return false;
 #else // !QT_NO_PROCESS
     QProcess dot;
-    dot.start("dot -Tpdf -O " + file);
+    dot.start("dot", QStringList() << "-Tpdf" << "-O" << file);
     dot.waitForFinished(-1);
     return ((dot.exitCode() == 0) && (dot.error() == QProcess::UnknownError));
 #endif // QT_NO_PROCESS
