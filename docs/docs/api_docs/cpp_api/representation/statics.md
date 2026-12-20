@@ -21,5 +21,5 @@ Make a [Representation](representation.md) from a string. The string is passed t
         rep->description(); // Returns "Representation(property1=value1)"
 
 <!-- Links -->
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QObject]: http://doc.qt.io/qt-5/QObject.html "QObject"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QObject]: https://doc.qt.io/qt-6/qobject.html "QObject"

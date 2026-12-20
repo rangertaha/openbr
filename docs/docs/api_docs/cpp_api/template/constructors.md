@@ -6,4 +6,4 @@ Template(const [File](../file/file.md) &file, const [Mat][Mat] &mat) | Sets [fil
 Template(const [Mat][Mat] &mat) | Appends the given [Mat][Mat] to itself
 
 <!-- Links -->
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"

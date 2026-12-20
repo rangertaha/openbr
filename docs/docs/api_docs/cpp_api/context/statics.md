@@ -136,11 +136,11 @@ Get a collection of objects in OpenBR that match provided regular expressions. T
         Context::objects("Transform", "Rnd.*", false); // returns ["RndPoint", "RndRegion", "RndRotate", "RndSample", "RndSubspace"]
 
 <!-- Links -->
-[Qt]: http://qt-project.org/ "Qt"
-[QApplication]: http://doc.qt.io/qt-5/qapplication.html "QApplication"
-[QCoreApplication]: http://doc.qt.io/qt-5/qcoreapplication.html "QCoreApplication"
+[Qt]: https://www.qt.io/ "Qt"
+[QApplication]: https://doc.qt.io/qt-6/qapplication.html "QApplication"
+[QCoreApplication]: https://doc.qt.io/qt-6/qcoreapplication.html "QCoreApplication"
 
-[QRegExp]: http://doc.qt.io/qt-5/QRegExp.html "QRegExp"
+[QRegExp]: https://doc.qt.io/qt-6/qregexp.html "QRegExp"
 
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QStringList]: http://doc.qt.io/qt-5/qstringlist.html "QStringList"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QStringList]: https://doc.qt.io/qt-6/qstringlist.html "QStringList"

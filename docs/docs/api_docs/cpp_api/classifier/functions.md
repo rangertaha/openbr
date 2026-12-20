@@ -52,5 +52,5 @@ This is a pure virtual function. Classify a provided input image.
         classifier->classify(n1); // returns confidence < 0
 
 <!-- Links -->
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"

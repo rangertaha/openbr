@@ -30,7 +30,7 @@ namespace br
  * \author Josh Klontz \cite jklontz
  * \br_property int kTrain The number of random centroids to make at train time. Default is 256.
  * \br_property int kSearch The number of nearest neighbors to search for at runtime. Default is 1.
- * \br_link http://docs.opencv.org/modules/flann/doc/flann_fast_approximate_nearest_neighbor_search.html
+ * \br_link https://docs.opencv.org/4.x/dc/de5/group__flann.html
  */
 class KMeansTransform : public Transform
 {

@@ -106,6 +106,6 @@ Get the number of [Files](../file/file.md) in the list that have [failed to enro
         fList.failures(); // returns 2
 
 <!-- Links -->
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QStringList]: http://doc.qt.io/qt-5/qstringlist.html "QStringList"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QStringList]: https://doc.qt.io/qt-6/qstringlist.html "QStringList"

@@ -193,7 +193,7 @@ Convenience function for [load](../object/functions.md#load)
         out->description(); // returns "Example(property1=value1,property2=value2)"
 
 <!-- Links -->
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QObject]: http://doc.qt.io/qt-5/QObject.html "QObject"
-[QSharedPointer]: http://doc.qt.io/qt-5/qsharedpointer.html "QSharedPointer"
-[QDataStream]: http://doc.qt.io/qt-5/qdatastream.html "QDataStream"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QObject]: https://doc.qt.io/qt-6/qobject.html "QObject"
+[QSharedPointer]: https://doc.qt.io/qt-6/qsharedpointer.html "QSharedPointer"
+[QDataStream]: https://doc.qt.io/qt-6/qdatastream.html "QDataStream"

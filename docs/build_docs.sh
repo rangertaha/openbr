@@ -4,7 +4,7 @@
 # instructions
 
 cd scripts
-python generate_plugin_docs.py
+python3 generate_plugin_docs.py
 cd ..
 
 mkdocs build --clean

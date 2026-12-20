@@ -2,7 +2,7 @@ import os
 import markdown
 from io import open
 
-from HTMLParser import HTMLParser
+from html.parser import HTMLParser
 
 def subfiles(path, ext):
     return [os.path.join(path, name) for name in os.listdir(path) if os.path.isfile(os.path.join(path, name)) and name[-len(ext):] == ext]
@@ -53,16 +53,16 @@ class LinkParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         for attr in attrs:
             if u'href' == attr[0]:
-                self.links.append(Link(self.path, attr[1].encode('ascii', 'ignore')))
+                self.links.append(Link(self.path, attr[1]))
 
             elif u'class' == attr[0]:
-                self.headers.append(attr[1].encode('ascii', 'ignore'))
+                self.headers.append(attr[1])
 
             elif u'name' == attr[0]:
-                self.headers.append(attr[1].encode('ascii', 'ignore'))
+                self.headers.append(attr[1])
 
             elif u'id' == attr[0]:
-                self.headers.append(attr[1].encode('ascii', 'ignore'))
+                self.headers.append(attr[1])
 
 
 def parse(path, html):
@@ -83,18 +83,18 @@ def check(headers, links):
 
             if link_file.endswith('.pdf'):
                 if not os.path.exists(link_file):
-                    print 'BAD PDF: ' + link_file + ' DOES NOT EXIST'
-                    print
+                    print('BAD PDF: ' + link_file + ' DOES NOT EXIST')
+                    print()
                 continue
 
             if link_file not in headers:
-                print 'BAD FILE IN ' + f + ':', link_file
-                print
+                print('BAD FILE IN ' + f + ':', link_file)
+                print()
                 continue
 
             if link.anchor and link.anchor != "fnref:1" and link.anchor not in headers[link_file]:
-                print 'BAD ANCHOR IN ' + f + ':', link_file + '#' + link.anchor
-                print
+                print('BAD ANCHOR IN ' + f + ':', link_file + '#' + link.anchor)
+                print()
                 continue
 
 def main():
@@ -102,7 +102,7 @@ def main():
     ext = 'md'
 
     md_files = walk(docs_dir, ext)
-    md = markdown.Markdown( ['meta', 'toc', 'tables', 'fenced_code', 'attr_list', 'footnotes'] )
+    md = markdown.Markdown(extensions=['meta', 'toc', 'tables', 'fenced_code', 'attr_list', 'footnotes'])
 
     html_files = [md.convert(open(f, 'r', encoding='utf-8').read()) for f in md_files]
 

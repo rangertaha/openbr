@@ -1,4 +1,4 @@
-#!/bin/python 
+#!/usr/bin/env python3
 
 import sys
 import glob
@@ -16,7 +16,7 @@ out = open('images.html','w')
 imgs = glob.glob(os.path.join(inputDir, '*.jpg'))
 imgs.sort()
 for i in imgs:
-    print >> out, '<img src="%s" height="%d" />' % (i, imgSize)
+    print('<img src="%s" height="%d" />' % (i, imgSize), file=out)
 out.close()
 
 

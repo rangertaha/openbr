@@ -22,5 +22,5 @@ Casting operators are also provided to pass the template into image processing f
 Metadata related to the template that is computed during enrollment (ex. bounding boxes, eye locations, quality metrics, ...) should be assigned to the template's [File](members.md#file) member.
 
 <!-- Links -->
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"

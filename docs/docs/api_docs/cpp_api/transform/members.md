@@ -4,4 +4,4 @@ Member | Type | Description
 <a class="table-anchor" id=trainable></a>trainable | bool | True if the transform is trainable, false otherwise. Trainable transforms need to overload the [train](functions.md#train-1) function.
 
 <!-- Links -->
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"

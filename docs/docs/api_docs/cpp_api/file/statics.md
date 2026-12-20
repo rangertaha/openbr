@@ -196,10 +196,10 @@ Deserialize a file from a data stream.
         }
 
 <!-- Links -->
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[QVariant]: http://doc.qt.io/qt-5/qvariant.html "QVariant"
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QDebug]: http://doc.qt.io/qt-5/qdebug.html "QDebug"
-[QDataStream]: http://doc.qt.io/qt-5/qdatastream.html "QDataStream"
-[QRectF]: http://doc.qt.io/qt-5/qrectf.html "QRectF"
-[QPointF]: http://doc.qt.io/qt-5/qpointf.html "QPointF"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[QVariant]: https://doc.qt.io/qt-6/qvariant.html "QVariant"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QDebug]: https://doc.qt.io/qt-6/qdebug.html "QDebug"
+[QDataStream]: https://doc.qt.io/qt-6/qdatastream.html "QDataStream"
+[QRectF]: https://doc.qt.io/qt-6/qrectf.html "QRectF"
+[QPointF]: https://doc.qt.io/qt-6/qpointf.html "QPointF"

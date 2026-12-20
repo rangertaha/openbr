@@ -7,6 +7,6 @@ File(const char \*file) | Initializes the file with a c-style string.
 File(const [QVariantMap][QVariantMap] &metadata) | Sets [name](members.md#name) to false and sets the [file metadata](members.md#m_metadata) to metadata.
 
 <!-- Links -->
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QVariant]: http://doc.qt.io/qt-5/qvariant.html "QVariant"
-[QVariantMap]: http://doc.qt.io/qt-5/qvariant.html#QVariantMap-typedef "QVariantMap"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QVariant]: https://doc.qt.io/qt-6/qvariant.html "QVariant"
+[QVariantMap]: https://doc.qt.io/qt-6/qvariant.html#QVariantMap-typedef "QVariantMap"

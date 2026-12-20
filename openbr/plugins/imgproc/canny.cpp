@@ -10,7 +10,7 @@ namespace br
 /*!
  * \ingroup transforms
  * \brief Wrapper to OpenCV Canny edge detector
- * \br_link http://docs.opencv.org/doc/tutorials/imgproc/imgtrans/canny_detector/canny_detector.html
+ * \br_link https://docs.opencv.org/4.x/da/d5c/tutorial_canny_detector.html
  * \author Scott Klum \cite sklum
  */
 class CannyTransform : public UntrainableTransform

@@ -223,6 +223,6 @@ Clone the template
         t2; // returns ["1"]
 
 <!-- Links -->
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
-[InputArray]: http://docs.opencv.org/modules/core/doc/basic_structures.html#inputarray "InputArray"
-[OutputArray]: http://docs.opencv.org/modules/core/doc/basic_structures.html#outputarray "OutputArray"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"
+[InputArray]: https://docs.opencv.org/4.x/d4/d32/classcv_1_1__InputArray.html "InputArray"
+[OutputArray]: https://docs.opencv.org/4.x/d2/d9e/classcv_1_1__OutputArray.html "OutputArray"

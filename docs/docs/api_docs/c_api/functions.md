@@ -1428,7 +1428,7 @@ Close a provided [Gallery](../cpp_api/gallery/gallery.md).
 
 <!-- Links -->
 [R]: http://www.r-project.org/ "R"
-[QRegExp]: http://doc.qt.io/qt-5/QRegExp.html "QRegExp"
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QStringList]: http://doc.qt.io/qt-5/QStringList.html "QStringList"
-[QPointF]: http://doc.qt.io/qt-5/QPointF.html "QPointF"
+[QRegExp]: https://doc.qt.io/qt-6/qregexp.html "QRegExp"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QStringList]: https://doc.qt.io/qt-6/qstringlist.html "QStringList"
+[QPointF]: https://doc.qt.io/qt-6/qpointf.html "QPointF"

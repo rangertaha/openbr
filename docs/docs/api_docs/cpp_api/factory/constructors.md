@@ -4,4 +4,4 @@ Factory([QString][QString] name) | This is a special constructor in OpenBR. It i
 virtual ~Factory() | Default destructor
 
 <!-- Links -->
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"

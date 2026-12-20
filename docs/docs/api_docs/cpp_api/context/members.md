@@ -24,10 +24,10 @@ Member | Type | Description
 
 
 <!-- Links -->
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[QHash]: http://doc.qt.io/qt-5/qhash.html "QHash"
-[QThread]: http://doc.qt.io/qt-5/qthread.html "QThread"
-[QByteArray]: http://doc.qt.io/qt-5/qbytearray.html "QByteArray"
-[QTime]: http://doc.qt.io/qt-5/QTime.html "QTime"
-[QFile]: http://doc.qt.io/qt-5/qfile.html "QFile"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[QHash]: https://doc.qt.io/qt-6/qhash.html "QHash"
+[QThread]: https://doc.qt.io/qt-6/qthread.html "QThread"
+[QByteArray]: https://doc.qt.io/qt-6/qbytearray.html "QByteArray"
+[QTime]: https://doc.qt.io/qt-6/qtime.html "QTime"
+[QFile]: https://doc.qt.io/qt-6/qfile.html "QFile"

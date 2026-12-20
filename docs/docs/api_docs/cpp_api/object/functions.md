@@ -455,9 +455,9 @@ Provides a wrapper on [getChildren](#getchildren-1) as a convenience to allow th
         transform->getChildren<Transform>().first()->parameters(); // returns ["int property1 = 2", "float property2 = 2"]
 
 <!-- Links -->
-[QDataStream]: http://doc.qt.io/qt-5/qdatastream.html "QDataStream"
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QStringList]: http://doc.qt.io/qt-5/qstringlist.html "QStringList"
-[QVariant]: http://doc.qt.io/qt-5/qvariant.html "QVariant"
-[QObject]: http://doc.qt.io/qt-5/QObject.html "QObject"
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
+[QDataStream]: https://doc.qt.io/qt-6/qdatastream.html "QDataStream"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QStringList]: https://doc.qt.io/qt-6/qstringlist.html "QStringList"
+[QVariant]: https://doc.qt.io/qt-6/qvariant.html "QVariant"
+[QObject]: https://doc.qt.io/qt-6/qobject.html "QObject"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
