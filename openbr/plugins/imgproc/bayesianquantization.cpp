@@ -78,6 +78,8 @@ class BayesianQuantizationTransform : public Transform
             for (int j=i+1; j<vals.size(); j++)
                 labeledScores.append(LabeledScore(fabs(vals[i]-vals[j]), labels[i] == labels[j]));
         std::sort(labeledScores.begin(), labeledScores.end());
+        if (labeledScores.isEmpty())
+            return;
 
         QVector<int> cumulativeGenuines(labeledScores.size());
         QVector<int> cumulativeImpostors(labeledScores.size());
@@ -86,7 +88,7 @@ class BayesianQuantizationTransform : public Transform
         for (int i=1; i<labeledScores.size(); i++) {
             cumulativeGenuines[i] = cumulativeGenuines[i-1];
             cumulativeImpostors[i] = cumulativeImpostors[i-1];
-            if (labeledScores.first().second) cumulativeGenuines[i]++;
+            if (labeledScores[i].second) cumulativeGenuines[i]++;
             else                              cumulativeImpostors[i]++;
         }
 
@@ -95,6 +97,9 @@ class BayesianQuantizationTransform : public Transform
 
     void train(const TemplateList &src)
     {
+        // computeThresholdsRecursive() never finds a split or sets a threshold
+        qFatal("BayesianQuantization training is not implemented yet.");
+
         const Mat data = OpenCVUtils::toMat(src.data());
         const QList<int> labels = src.indexProperty(inputVariable);
 
