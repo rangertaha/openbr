@@ -314,7 +314,7 @@ class CascadeTransform : public MetaTransform
                 
                 // Negative samples
                 if (tset == "neg") {
-                    negStream << f.path() << QDir::separator() << f.fileName() << endl;
+                    negStream << f.path() << QDir::separator() << f.fileName() << Qt::endl;
                     negCount++;
                 // Positive samples for crop/rescale    
                 } else if (tset == "pos") {
@@ -328,7 +328,7 @@ class CascadeTransform : public MetaTransform
                         posCount++;
                     }
 
-                    posStream << f.path() << QDir::separator() << f.fileName() << " " << f.rects().length() << " " << buffer << endl;
+                    posStream << f.path() << QDir::separator() << f.fileName() << " " << f.rects().length() << " " << buffer << Qt::endl;
                     
                 // Single positive sample for background removal and overlay on negatives
                 } else if (tset == "pos-base") {
