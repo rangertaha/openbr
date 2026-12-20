@@ -17,6 +17,7 @@
 #include <QtCore>
 #ifndef BR_EMBEDDED
 #include <QtXml>
+#include <QXmlStreamWriter>
 #endif // BR_EMBEDDED
 
 #include "bee.h"
@@ -98,34 +99,38 @@ FileList readSigset(const File &sigset, bool ignoreMetadata)
 
 void writeSigset(const QString &sigset, const FileList &files, bool ignoreMetadata)
 {
-    QStringList lines; lines.reserve(3*files.size()+3);
-    lines.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-    lines.append("<biometric-signature-set>");
+    QByteArray data;
+    QXmlStreamWriter xml(&data);
+    xml.setAutoFormatting(true);
+    xml.setAutoFormattingIndent(-1); // one tab
+    xml.writeStartDocument();
+    xml.writeStartElement("biometric-signature-set");
     foreach (const File &file, files) {
-        if (!file.isNull()) {
-            QStringList metadata;
-            if (!ignoreMetadata) {
-                foreach (const QString &key, file.localKeys()) {
-                    if ((key == "Index") || (key == "Label") || (key == "Points") || (key == "Rects")) continue;
-                    metadata.append(key+"=\""+QtUtils::toString(file.value(key))+"\"");
-                }
-                QStringList landmarks;
-                if (!file.points().isEmpty()) {
-                    foreach (const QPointF &point, file.points()) landmarks.append(QtUtils::toString(point));
-                    metadata.append("Points=\"["+landmarks.join(",")+"]\""); landmarks.clear();
-                }
-                if (!file.rects().isEmpty()) {
-                    foreach (const QRectF &rect, file.rects()) landmarks.append(QtUtils::toString(rect));
-                    metadata.append("Rects=\"["+landmarks.join(",")+"]\"");
-                }
+        if (file.isNull()) continue;
+        xml.writeStartElement("biometric-signature");
+        xml.writeAttribute("name", file.get<QString>("Label", file.baseName()));
+        xml.writeEmptyElement("presentation");
+        xml.writeAttribute("file-name", file.name);
+        if (!ignoreMetadata) {
+            foreach (const QString &key, file.localKeys()) {
+                if ((key == "Index") || (key == "Label") || (key == "Points") || (key == "Rects")) continue;
+                xml.writeAttribute(key, QtUtils::toString(file.value(key)));
             }
-            lines.append("\t<biometric-signature name=\"" + file.get<QString>("Label",file.baseName()) +"\">");
-            lines.append("\t\t<presentation file-name=\"" + file.name + "\" " + metadata.join(" ") + "/>");
-            lines.append("\t</biometric-signature>");
+            QStringList landmarks;
+            if (!file.points().isEmpty()) {
+                foreach (const QPointF &point, file.points()) landmarks.append(QtUtils::toString(point));
+                xml.writeAttribute("Points", "["+landmarks.join(",")+"]"); landmarks.clear();
+            }
+            if (!file.rects().isEmpty()) {
+                foreach (const QRectF &rect, file.rects()) landmarks.append(QtUtils::toString(rect));
+                xml.writeAttribute("Rects", "["+landmarks.join(",")+"]");
+            }
         }
+        xml.writeEndElement(); // biometric-signature
     }
-    lines.append("</biometric-signature-set>");
-    QtUtils::writeFile(sigset, lines);
+    xml.writeEndElement(); // biometric-signature-set
+    xml.writeEndDocument();
+    QtUtils::writeFile(sigset, data);
 }
 
 Mat readMatrix(const File &matrix, QString *targetSigset, QString *querySigset)
