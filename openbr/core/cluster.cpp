@@ -234,22 +234,25 @@ Neighborhood br::loadkNN(const QString &infile)
         QStringList list = line.trimmed().split(",", Qt::SkipEmptyParts);
         foreach (const QString &item, list) {
             QStringList parts = item.trimmed().split(":", Qt::SkipEmptyParts);
+            if (parts.size() != 2)
+                qFatal("Failed to parse word: %s", qPrintable(item));
             bool intOK = true;
             bool floatOK = true;
             int idx = parts[0].toInt(&intOK);
             float score = parts[1].toFloat(&floatOK);
+            if (!intOK || !floatOK)
+                qFatal("Failed to parse word: %s", qPrintable(item));
 
             if (idx > max_idx)
                 max_idx = idx;
             if (idx  <min_idx)
                 min_idx = idx;
 
-            if (idx >= lines.size())
+            if ((idx < 0) || (idx >= lines.size())) {
+                qWarning("Skipping neighbor %d, outside of the %lld lines in %s.", idx, lines.size(), qPrintable(infile));
                 continue;
+            }
             neighbors.append(qMakePair(idx, score));
-
-            if (!intOK && floatOK)
-                qFatal("Failed to parse word: %s", qPrintable(item));
         }
         neighborhood.append(neighbors);
     }
@@ -502,8 +505,12 @@ void br::EvalClustering(const QString &clusters, const QString &truth_gallery, Q
 
     QVector<int> testIndices(labels.size());
     for (int i=0; i<testClusters.size(); i++)
-        for (int j=0; j<testClusters[i].size(); j++)
-            testIndices[testClusters[i][j]] = i;
+        for (int j=0; j<testClusters[i].size(); j++) {
+            const int index = testClusters[i][j];
+            if ((index < 0) || (index >= testIndices.size()))
+                qFatal("Cluster %d has template %d, but the truth gallery has %lld templates.", i, index, testIndices.size());
+            testIndices[index] = i;
+        }
 
     // At this point the following 4 things are defined:
     // truthClusters - list of clusters of template_ids based on subject_ids
