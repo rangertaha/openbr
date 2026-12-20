@@ -65,5 +65,5 @@ Relabel the values associated with a given key in the [metadata](../file/members
         relabeled.files(); // returns [[Class=1, Label=0], [Class=10, Label=1], [Class=100, Label=2]]
 
 <!-- Links -->
-[QByteArray]: http://doc.qt.io/qt-5/qbytearray.html "QByteArray"
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
+[QByteArray]: https://doc.qt.io/qt-6/qbytearray.html "QByteArray"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"

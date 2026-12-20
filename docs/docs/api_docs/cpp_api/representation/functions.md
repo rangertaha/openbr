@@ -91,5 +91,5 @@ This is a pure virtual function. Get the size of the feature space.
         rep2->numFeatures(); // returns 25643
 
 <!-- Links -->
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"

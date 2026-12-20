@@ -191,7 +191,7 @@ private:
 /*!
  * \ingroup transforms
  * \brief Wraps OpenCV cascade classifier
- * \br_link http://docs.opencv.org/modules/objdetect/doc/cascade_classification.html
+ * \br_link https://docs.opencv.org/4.x/d1/de5/classcv_1_1CascadeClassifier.html
  * \author Josh Klontz \cite jklontz
  * \author David Crouse \cite dgcrouse
  */

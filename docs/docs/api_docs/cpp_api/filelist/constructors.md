@@ -6,5 +6,5 @@ FileList(const [QStringList][QStringList] &files) | Initialize the [FileList](fi
 FileList(const [QList][QList]&lt;[File](../file/file.md)&gt; &files) | Initialize the [FileList](filelist.md) from a list of [files](../file/file.md).
 
 <!-- Links -->
-[QStringList]: http://doc.qt.io/qt-5/qstringlist.html "QStringList"
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
+[QStringList]: https://doc.qt.io/qt-6/qstringlist.html "QStringList"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"

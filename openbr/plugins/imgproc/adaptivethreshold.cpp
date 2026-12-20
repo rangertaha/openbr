@@ -10,7 +10,7 @@ namespace br
 /*!
  * \ingroup transforms
  * \brief Wraps OpenCV's adaptive thresholding.
- * \br_link http://docs.opencv.org/modules/imgproc/doc/miscellaneous_transformations.html
+ * \br_link https://docs.opencv.org/4.x/d7/d1b/group__imgproc__misc.html
  * \author Scott Klum \cite sklum
  */
 class AdaptiveThresholdTransform : public UntrainableTransform

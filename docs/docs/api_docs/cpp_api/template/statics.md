@@ -57,4 +57,4 @@ Deserialize a template
         }
 
 <!-- Links -->
-[QDataStream]: http://doc.qt.io/qt-5/qdatastream.html "QDataStream"
+[QDataStream]: https://doc.qt.io/qt-6/qdatastream.html "QDataStream"

@@ -408,4 +408,4 @@ Exit the application
 * **wraps:** N/A
 
 <!-- Link -->
-[QRegExp]: http://doc.qt.io/qt-5/QRegExp.html "QRegExp"
+[QRegExp]: https://doc.qt.io/qt-6/qregexp.html "QRegExp"

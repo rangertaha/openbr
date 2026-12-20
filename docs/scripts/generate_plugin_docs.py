@@ -46,7 +46,7 @@ def formatModule(module):
         return module.capitalize()
 
 def parse(group):
-    docs = re.compile('/\*\!(.*?)\*/', re.DOTALL)
+    docs = re.compile(r'/\*\!(.*?)\*/', re.DOTALL)
 
     docsMatch = docs.match(group)
     clss = group[docsMatch.end():].strip()
@@ -75,13 +75,13 @@ def parse(group):
 
 def parseBrief(briefs):
     if not briefs:
-        print 'All plugins need a description!'
+        print('All plugins need a description!')
         sys.exit(1)
 
     output = ""
     for brief in briefs:
         for abstraction in abstractions:
-            regex = re.compile('\s' + abstraction + "'?s?")
+            regex = re.compile(r'\s' + abstraction + "'?s?")
 
             matches = regex.finditer(brief)
             for match in matches:
@@ -116,7 +116,7 @@ def parseLinks(links):
             link = link.strip().split()
 
             if len(link) == 1:
-                output += "    * [" + link + "](" + link + ")\n"
+                output += "    * [" + link[0] + "](" + link[0] + ")\n"
             else:
                 url = link[-1]
                 name = ' '.join(link[:-1])
@@ -156,12 +156,12 @@ def parsePapers(papers):
 
 def parseAuthors(authors, citations):
     if not authors:
-        print 'All plugins need an author!'
+        print('All plugins need an author!')
         sys.exit(1)
 
     if len(authors) != len(citations):
-        print 'Different number of authors and citations!'
-        print authors, citations
+        print('Different number of authors and citations!')
+        print(authors, citations)
         return "* **authors:** PARSING ERROR\n"
 
     output = "* **author(s):** "
@@ -184,7 +184,7 @@ def parseProperties(properties):
         name = split[1]
         desc = ' '.join(split[2:])
 
-        list_regex = re.compile('\[(.*?)\]')
+        list_regex = re.compile(r'\[(.*?)\]')
         list_match = list_regex.search(desc)
         while list_match:
             before = desc[:list_match.start()]
@@ -256,14 +256,14 @@ def main():
             f = open(os.path.join(os.path.join(plugins_dir, module), plugin), 'r')
             content = f.read()
 
-            regex = re.compile('/\*\!(.*?)\*/\n(.*?)\n', re.DOTALL)
+            regex = re.compile(r'/\*\!(.*?)\*/\n(.*?)\n', re.DOTALL)
             it = regex.finditer(content)
             for match in it:
                 attributes = parse(match.group())
                 if not attributes or (attributes and attributes["Parent"] == "Initializer"):
                     continue
 
-                print 'documenting ' + attributes["Name"] + ' from ' + module + "/" + plugin + '...'
+                print('documenting ' + attributes["Name"] + ' from ' + module + "/" + plugin + '...')
 
                 plugin_string = "# " + attributes["Name"] + "\n\n"
                 plugin_string += parseBrief(attributes.get("brief", None))

@@ -63,7 +63,7 @@ Train           | bool           | The data is for training, as opposed to enrol
 _\*              | \*              | Reserved for internal use
 
 <!-- Links -->
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QVariantList]: http://doc.qt.io/qt-5/qvariant.html#QVariantList-typedef "QVariantList"
-[QRectF]: http://doc.qt.io/qt-5/qrectf.html "QRectF"
-[QPointF]: http://doc.qt.io/qt-5/qpointf.html "QPointF"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QVariantList]: https://doc.qt.io/qt-6/qvariant.html#QVariantList-typedef "QVariantList"
+[QRectF]: https://doc.qt.io/qt-6/qrectf.html "QRectF"
+[QPointF]: https://doc.qt.io/qt-6/qpointf.html "QPointF"

@@ -1,19 +1,16 @@
 site_name: OpenBR
 repo_url: https://github.com/biometrics/openbr
-site_favicon: docs/img/openbr.ico
 copyright: 2012 The MITRE Corporation
 
-theme: readthedocs
-theme_dir: themes/readthedocs/
-#theme_dir: themes/materialize
-
-include_next_prev: False
+theme:
+  name: readthedocs
+  navigation_depth: 4
 
 markdown_extensions:
 - attr_list
 - footnotes
 
-pages:
+nav:
 - Home: index.md
 - Install: install.md
 - Tutorials: tutorials.md
@@ -201,5 +198,4 @@ pages:
     - I/O: plugin_docs/io.md
     - Metadata: plugin_docs/metadata.md
     - Output: plugin_docs/output.md
-    - Representation: plugin_docs/representation.md
-    - Video: plugin_docs/video.md
+    - CUDA: plugin_docs/cuda.md

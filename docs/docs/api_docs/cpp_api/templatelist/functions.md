@@ -306,9 +306,9 @@ Get the indices of every [Template](../template/template.md) that has a provided
         tList.find<QString>("Key", "Value2"); // returns [1, 2]
 
 <!-- Links -->
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[QHash]: http://doc.qt.io/qt-5/qhash.html "QHash"
-[QMap]: http://doc.qt.io/qt-5/qmap.html "QMap"
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QVariant]: http://doc.qt.io/qt-5/qvariant.html "QVariant"
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[QHash]: https://doc.qt.io/qt-6/qhash.html "QHash"
+[QMap]: https://doc.qt.io/qt-6/qmap.html "QMap"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QVariant]: https://doc.qt.io/qt-6/qvariant.html "QVariant"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"

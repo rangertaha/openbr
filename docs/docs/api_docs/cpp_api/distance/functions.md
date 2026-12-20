@@ -213,6 +213,6 @@ This is a protected function. Makes a child distance from a provided description
 * **output:** ([Distance](distance.md) \*) Returns a pointer to the created child distance
 
 <!-- Links -->
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"

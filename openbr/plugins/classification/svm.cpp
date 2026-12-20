@@ -29,7 +29,7 @@ namespace br
 /*!
  * \ingroup transforms
  * \brief Wraps OpenCV's SVM framework.
- * \br_link http://docs.opencv.org/modules/ml/doc/support_vector_machines.html
+ * \br_link https://docs.opencv.org/4.x/d1/d2d/classcv_1_1ml_1_1SVM.html
  * \br_paper C. Burges.
  *           "A tutorial on support vector machines for pattern recognition"
  *           Knowledge Discovery and Data Mining 2(2), 1998.

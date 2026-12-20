@@ -55,3 +55,14 @@ data/CaltechPedestrians/*.xml
 *.check_cache
 *.sublime-project
 *.sublime-workspace
+
+### Docs ###
+docs/site
+docs/docs/plugin_docs
+.venv
+
+### Plans ###
+plans/
+.claude/plans/
+PLAN.md
+*.plan.md

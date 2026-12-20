@@ -2,11 +2,13 @@
 
 This is a quick guide for generating the OpenBR documentation on your local machine. The documentation is available online at www.openbiometrics.org.
 
-OpenBR's documentation is built with MkDocs. Please see their website for additional information at www.mkdocs.org. Installing mkdocs with pip is super easy-
+OpenBR's documentation is built with MkDocs. Please see their website for additional information at www.mkdocs.org. Install it with pip, ideally in a virtual environment:
 
-    $ pip install mkdocs
+    $ python3 -m venv .venv
+    $ . .venv/bin/activate
+    $ pip install -r requirements.txt
 
-Please note that you need Python 2.7 and above already installed. Once mkdocs is installed you can run build_docs.sh to build static html pages at openbr/docs/site. However, for viewing we recommend serving the docs to your browser using a simple http server. Run
+You need Python 3.8 or later. Once mkdocs is installed you can run build_docs.sh to build static html pages at openbr/docs/site. However, for viewing we recommend serving the docs to your browser using a simple http server. Run
 
     $ mkdocs serve
 

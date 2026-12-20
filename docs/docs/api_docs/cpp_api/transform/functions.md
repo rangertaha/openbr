@@ -419,7 +419,7 @@ This is a protected function. Makes a child transform from a provided descriptio
 * **output:** ([Transform](transform.md) \*) Returns a pointer to the created child transform
 
 <!-- Links -->
-[Mat]: http://docs.opencv.org/modules/core/doc/basic_structures.html#mat "Mat"
-[QList]: http://doc.qt.io/qt-5/QList.html "QList"
-[QString]: http://doc.qt.io/qt-5/QString.html "QString"
-[QSharedPointer]: http://doc.qt.io/qt-5/qsharedpointer.html "QSharedPointer"
+[Mat]: https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html "Mat"
+[QList]: https://doc.qt.io/qt-6/qlist.html "QList"
+[QString]: https://doc.qt.io/qt-6/qstring.html "QString"
+[QSharedPointer]: https://doc.qt.io/qt-6/qsharedpointer.html "QSharedPointer"

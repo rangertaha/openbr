@@ -24,7 +24,7 @@ namespace br
 /*!
  * \ingroup transforms
  * \brief Wraps OpenCV merge
- * \br_link http://docs.opencv.org/modules/core/doc/operations_on_arrays.html#merge
+ * \br_link https://docs.opencv.org/4.x/d2/de8/group__core__array.html
  * \author Josh Klontz \cite jklontz
  */
 class MergeTransform : public UntrainableMetaTransform
