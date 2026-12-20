@@ -50,17 +50,23 @@ class CropBlackTransform : public UntrainableTransform
 
         int yStart = 0;
         while (yStart < gray.rows) {
-            if (mean(gray.col(yStart))[0] >= 1) break;
+            if (mean(gray.row(yStart))[0] >= 1) break;
             yStart++;
         }
 
         int yEnd = gray.rows - 1;
         while (yEnd >= 0) {
-            if (mean(gray.col(yEnd))[0] >= 1) break;
+            if (mean(gray.row(yEnd))[0] >= 1) break;
             yEnd--;
         }
 
-        dst = src.m()(Rect(xStart, yStart, xEnd-xStart, yEnd-yStart));
+        // Nothing but black, leave it as it is
+        if ((xEnd < xStart) || (yEnd < yStart)) {
+            dst = src.m();
+            return;
+        }
+
+        dst = src.m()(Rect(xStart, yStart, xEnd-xStart+1, yEnd-yStart+1));
     }
 };
 
