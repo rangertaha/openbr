@@ -49,7 +49,7 @@ void readFile(const QString &file, QStringList &lines)
 {
     QByteArray data;
     readFile(file, data);
-    lines = QString(data).split(QRegularExpression("[\n|\r\n|\r]"), Qt::SkipEmptyParts);
+    lines = QString(data).split(QRegularExpression("\r\n|\r|\n"), Qt::SkipEmptyParts);
     for (int i=0; i<lines.size(); i++)
         lines[i] = lines[i].simplified();
 }
