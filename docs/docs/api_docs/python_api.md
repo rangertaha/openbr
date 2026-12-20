@@ -62,4 +62,4 @@ Note that Python2 would pass `str` python objects as `ctypes.c_char_p` arguments
 
     alg_string = 'CatFaceRecognitionModel'
     br.br_set_property('algorithm', alg_string) # Python2
-    br.br_set_property(b'algorithm', bytes(alg_string)) # Python3
+    br.br_set_property(b'algorithm', alg_string.encode()) # Python3
