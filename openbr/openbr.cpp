@@ -239,22 +239,29 @@ float br_progress()
 
 void br_read_pipe(const char *pipe, int *argc, char ***argv)
 {
-    static QList<QByteArray> byteArrayList;
-    static QVector<char*> rawCharArrayList;
-
-    QFile file(pipe);
-    file.open(QFile::ReadOnly);
-    QTextStream stream(&file);
-
-    QStringList args;
-    while (args.isEmpty()) {
-        args = QtUtils::parse(stream.readAll(), ' ');
-        if (args.isEmpty()) QThread::sleep(100);
-    }
-
-    file.close();
+    // Per thread, so callers on different threads don't overwrite each
+    // other's arguments.
+    static thread_local QList<QByteArray> byteArrayList;
+    static thread_local QVector<char*> rawCharArrayList;
 
     byteArrayList.clear(); rawCharArrayList.clear();
+    *argc = 0;
+    *argv = rawCharArrayList.data();
+
+    // A writer that closes the pipe without sending anything leaves us at
+    // the end of the stream, so reopen it to wait for the next one.
+    QStringList args;
+    while (args.isEmpty()) {
+        QFile file(pipe);
+        if (!file.open(QFile::ReadOnly)) {
+            qWarning("br_read_pipe failed to open %s: %s", pipe, qPrintable(file.errorString()));
+            return;
+        }
+        args = QtUtils::parse(QTextStream(&file).readAll(), ' ');
+        file.close();
+        if (args.isEmpty()) QThread::msleep(100);
+    }
+
     foreach (const QString &string, args) {
         byteArrayList.append(string.toLocal8Bit());
         rawCharArrayList.append(byteArrayList.last().data());
@@ -277,7 +284,7 @@ const char *br_sdk_path()
 
 void br_get_header(const char *matrix, const char **target_gallery, const char **query_gallery)
 {
-    static QByteArray targetGalleryData, queryGalleryData;
+    static thread_local QByteArray targetGalleryData, queryGalleryData;
     QString targetGalleryString, queryGalleryString;
     BEE::readMatrixHeader(matrix, &targetGalleryString, &queryGalleryString);
     targetGalleryData = targetGalleryString.toLatin1();
