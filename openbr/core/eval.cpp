@@ -194,7 +194,7 @@ float Evaluate(const Mat &simmat, const Mat &mask, const File &csv, const QStrin
     float result = -1;
 
     // Make comparisons
-    std::vector<Comparison> comparisons; comparisons.reserve(simmat.rows*simmat.cols);
+    std::vector<Comparison> comparisons; comparisons.reserve(size_t(simmat.rows)*size_t(simmat.cols));
 
     // Flags rows as being mated or non-mated searches
     // Positive value: mated search, negative value: non-mated search
@@ -323,7 +323,7 @@ float Evaluate(const Mat &simmat, const Mat &mask, const File &csv, const QStrin
     lines.append("Metadata,"+QString::number(simmat.rows)+",Probe");
     lines.append("Metadata,"+QString::number(genuineCount)+",Genuine");
     lines.append("Metadata,"+QString::number(impostorCount)+",Impostor");
-    lines.append("Metadata,"+QString::number(simmat.cols*simmat.rows-(genuineCount+impostorCount))+",Ignored");
+    lines.append("Metadata,"+QString::number(qint64(simmat.cols)*qint64(simmat.rows)-(genuineCount+impostorCount))+",Ignored");
 
     QString filePath = Globals->path;
     if (matches != 0 && EERIndex != 0) {
