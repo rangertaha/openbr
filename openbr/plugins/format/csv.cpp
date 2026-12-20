@@ -37,8 +37,11 @@ class csvFormat : public Format
     Template read() const
     {
         QFile f(file.name);
-        f.open(QFile::ReadOnly);
-        QStringList lines(QString(f.readAll()).split(QRegularExpression("[\n|\r\n|\r]"), Qt::SkipEmptyParts));
+        if (!f.open(QFile::ReadOnly)) {
+            qWarning("csvFormat::read failed to open %s.", qPrintable(file.name));
+            return Template(file);
+        }
+        QStringList lines(QString(f.readAll()).split(QRegularExpression("\r\n|\r|\n"), Qt::SkipEmptyParts));
         f.close();
 
         bool isUChar = true;
@@ -55,9 +58,21 @@ class csvFormat : public Format
                 valsList.append(vals);
         }
 
-        Mat m(valsList.size(), valsList[0].size(), CV_32FC1);
+        if (valsList.isEmpty()) {
+            qWarning("csvFormat::read found no values in %s.", qPrintable(file.name));
+            return Template(file);
+        }
+        const int cols = valsList[0].size();
+        for (int i=1; i<valsList.size(); i++)
+            if (valsList[i].size() != cols) {
+                qWarning("csvFormat::read: row %d of %s has %d values, expected %d.",
+                         i+1, qPrintable(file.name), int(valsList[i].size()), cols);
+                return Template(file);
+            }
+
+        Mat m(valsList.size(), cols, CV_32FC1);
         for (int i=0; i<valsList.size(); i++)
-            for (int j=0; j<valsList[i].size(); j++)
+            for (int j=0; j<cols; j++)
                 m.at<float>(i,j) = valsList[i][j];
 
         if (isUChar) m.convertTo(m, CV_8U);
