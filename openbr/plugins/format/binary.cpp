@@ -43,8 +43,14 @@ class binaryFormat : public Format
         if (raw) {
             return Template(file, Mat(1, data.size(), CV_8UC1, data.data()).clone());
         } else {
-            return Template(file, Mat(((quint32*)data.constData())[0],
-                                      ((quint32*)data.constData())[1],
+            if (data.size() < 8)
+                qFatal("%s is too short for a binary matrix header.", qPrintable(file.flat()));
+            const quint32 rows = ((quint32*)data.constData())[0];
+            const quint32 cols = ((quint32*)data.constData())[1];
+            if ((rows > INT_MAX) || (cols > INT_MAX) || (quint64(rows) * cols > quint64(data.size() - 8) / sizeof(float)))
+                qFatal("%s has %lld bytes of data, too few for a %u x %u float matrix.", qPrintable(file.flat()), qint64(data.size() - 8), rows, cols);
+            return Template(file, Mat(rows,
+                                      cols,
                                       CV_32FC1,
                                       data.data()+8).clone());
         }
@@ -70,7 +76,7 @@ class binaryFormat : public Format
         }
         else m =  t.m();
 
-        qint64 rowSize = m.cols * sizeof(float);
+        qint64 rowSize = m.cols * m.elemSize();
         for (int i=0; i < m.rows; i++)
         {
             f.write((const char *) m.row(i).data, rowSize);
