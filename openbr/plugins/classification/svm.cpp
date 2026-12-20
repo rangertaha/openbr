@@ -182,7 +182,8 @@ private:
     {
         // Create local file
         QTemporaryFile tempFile;
-        tempFile.open();
+        if (!tempFile.open())
+            qFatal("Failed to create a temporary file for the SVM.");
         tempFile.close();
 
         // Save MLP to local file
@@ -192,7 +193,8 @@ private:
         fs.release();
 
         // Copy local file contents to stream
-        tempFile.open();
+        if (!tempFile.open())
+            qFatal("Failed to reopen the temporary SVM file.");
         QByteArray data = tempFile.readAll();
         tempFile.close();
 
@@ -207,7 +209,8 @@ private:
 
         // Create local file
         QTemporaryFile tempFile(QDir::tempPath()+"/model");
-        tempFile.open();
+        if (!tempFile.open())
+            qFatal("Failed to create a temporary file for the SVM.");
         tempFile.write(data);
         tempFile.close();
 

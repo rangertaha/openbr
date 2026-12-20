@@ -73,7 +73,7 @@ void FaceViewer::setFile(const File &file_)
         landmarks.append(QPointF());
     nearestLandmark = -1;
 
-    QtConcurrent::run(&FaceViewer::refreshImage, this);
+    (void)QtConcurrent::run(&FaceViewer::refreshImage, this);
 }
 
 void FaceViewer::refreshImage()

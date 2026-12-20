@@ -1084,7 +1084,8 @@ void br::Context::setProperty(const QString &key, const QString &value)
 
         logFile.setFileName(log);
         QtUtils::touchDir(logFile);
-        logFile.open(QFile::Append);
+        if (!logFile.open(QFile::Append))
+            qWarning("Failed to open log file %s.", qPrintable(log));
         logFile.write("================================================================================\n");
     } else if (key == "rngseed") {
         srand((uint32_t) rngseed);

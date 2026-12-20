@@ -112,7 +112,7 @@ void br::GalleryToolBar::checkWebcam()
 {
     // Check webcam
     if (!tbWebcam.isChecked()) return;
-    QtConcurrent::run(&GalleryToolBar::_checkWebcam, this);
+    (void)QtConcurrent::run(&GalleryToolBar::_checkWebcam, this);
 }
 
 void br::GalleryToolBar::enrollmentFinished()

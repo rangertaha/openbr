@@ -163,7 +163,7 @@ Mat readMatrix(const File &matrix, QString *targetSigset, QString *querySigset)
     for (int i=0; i<m.rows; i++) {
         Mat aRow = m.row(i);
         qint64 bytesRead = file.read((char *)aRow.data, bytesPerRow);
-        if (bytesRead != bytesPerRow)
+        if (bytesRead != (qint64)bytesPerRow)
             qFatal("Didn't read complete row!");
     }
     if (!file.atEnd())

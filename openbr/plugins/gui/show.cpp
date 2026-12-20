@@ -29,7 +29,6 @@
 #include <QLineEdit>
 
 #include <opencv2/imgproc/imgproc.hpp>
-#include <opencv2/imgproc/imgproc_c.h>
 
 #include <openbr/plugins/openbr_internal.h>
 #include <openbr/gui/utility.h>

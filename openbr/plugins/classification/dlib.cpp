@@ -68,7 +68,7 @@ private:
 
         cv::Mat cvImage = src.m();
         if (cvImage.channels() == 3)
-            cv::cvtColor(cvImage, cvImage, CV_BGR2GRAY);
+            cv::cvtColor(cvImage, cvImage, cv::COLOR_BGR2GRAY);
 
         cv_image<unsigned char> cimg(cvImage);
         array2d<unsigned char> image;

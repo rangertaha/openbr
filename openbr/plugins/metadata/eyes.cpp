@@ -34,7 +34,6 @@
 */
 
 #include <opencv2/imgproc/imgproc.hpp>
-#include <opencv2/imgproc/imgproc_c.h>
 
 #include <openbr/plugins/openbr_internal.h>
 #include <openbr/core/opencvutils.h>
@@ -136,8 +135,8 @@ public:
         right_filter_dft = Mat(r, c, CV_32F);
 
         // Compute the filters in the Fourier domain
-        dft(left_filter, left_filter_dft, CV_DXT_FORWARD);
-        dft(right_filter, right_filter_dft, CV_DXT_FORWARD);
+        dft(left_filter, left_filter_dft, 0);
+        dft(right_filter, right_filter_dft, 0);
 
         // Create the look up table for the log transform
         lut = Mat(256, 1, CV_32F);
@@ -162,11 +161,11 @@ private:
 
         // correlate
         Mat left_corr, right_corr;
-        dft(image, image, CV_DXT_FORWARD);
+        dft(image, image, 0);
         mulSpectrums(image, left_filter_dft, left_corr, 0, true);
         mulSpectrums(image, right_filter_dft, right_corr, 0, true);
-        dft(left_corr, left_corr, CV_DXT_INV_SCALE);
-        dft(right_corr, right_corr, CV_DXT_INV_SCALE);
+        dft(left_corr, left_corr, cv::DFT_INVERSE | cv::DFT_SCALE);
+        dft(right_corr, right_corr, cv::DFT_INVERSE | cv::DFT_SCALE);
 
         // locateEyes
         double minVal, maxVal;

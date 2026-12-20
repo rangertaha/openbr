@@ -34,7 +34,8 @@ void br::Help::showDocumentation()
 void br::Help::showLicense()
 {
     QFile file(QString("%1/LICENSE.txt").arg(br_sdk_path()));
-    file.open(QFile::ReadOnly);
+    if (!file.open(QFile::ReadOnly))
+        qWarning("Failed to open %s.", qPrintable(file.fileName()));
     QString license = file.readAll();
     file.close();
 

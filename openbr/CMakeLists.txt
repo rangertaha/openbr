@@ -26,6 +26,8 @@ endif()
 
 add_library(openbr SHARED ${SRC} ${BR_CORE} ${BR_JANUS} ${BR_GUI} ${BR_ICONS} ${BR_PLOTTING} ${BR_THIRDPARTY_SRC} ${BR_RESOURCES} ${NATURALSTRINGCOMPARE_SRC} ${THIRDPARTY_RESOURCES})
 
+target_compile_features(openbr PUBLIC cxx_std_17)
+
 foreach(QT_DEPENDENCY IN LISTS QT_DEPENDENCIES)
     target_link_libraries(openbr PUBLIC "Qt6::${QT_DEPENDENCY}")
 endforeach()
