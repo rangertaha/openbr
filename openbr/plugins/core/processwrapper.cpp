@@ -16,6 +16,7 @@
 
 #include <QBuffer>
 #include <QCoreApplication>
+#include <QFileInfo>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QMutex>
@@ -510,6 +511,20 @@ signals:
     void pulseEnd();
     void pulseStart(QStringList);
 
+    // The br binary of this SDK, or the running program when that is br,
+    // and only as a last resort whatever br is on PATH.
+    static QString workerPath()
+    {
+        const QString sdkBr = Globals->sdkPath + "/bin/br";
+        if (QFileInfo(sdkBr).isExecutable())
+            return sdkBr;
+        const QString self = QCoreApplication::applicationFilePath();
+        if (QFileInfo(self).baseName() == "br")
+            return self;
+        qWarning("ProcessWrapper: no br in %s/bin, using br from PATH.", qPrintable(Globals->sdkPath));
+        return "br";
+    }
+
 protected slots:
     void endProcessInternal()
     {
@@ -519,8 +534,10 @@ protected slots:
     void startProcessInternal(QStringList arguments)
     {
         workerProcess.setProcessChannelMode(QProcess::ForwardedChannels);
-        workerProcess.start("br", arguments);
-        workerProcess.waitForStarted(-1);
+        workerProcess.start(workerPath(), arguments);
+        if (!workerProcess.waitForStarted(-1))
+            qFatal("ProcessWrapper failed to start %s: %s", qPrintable(workerProcess.program()),
+                   qPrintable(workerProcess.errorString()));
     }
 };
 
