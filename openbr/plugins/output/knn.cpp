@@ -20,10 +20,30 @@ class knnOutput : public Output
     int rowBlock, columnBlock;
     size_t headerSize, k;
     cv::Mat blockScores;
+    bool started = false;
+
+    // Best k candidates so far for each query, across column blocks
+    QVector< QVector<Candidate> > neighbors;
 
     ~knnOutput()
     {
-        writeBlock();
+        if (!started)
+            return;
+        mergeBlock();
+
+        QFile f(file);
+        if (!f.open(QFile::ReadWrite))
+            qFatal("Unable to open %s for modifying.", qPrintable(file));
+        f.seek(headerSize);
+        // Rows with fewer than k candidates are padded so every row has k
+        const Candidate padding(std::numeric_limits<size_t>::max(), -std::numeric_limits<float>::max());
+        for (int i=0; i<neighbors.size(); i++) {
+            QVector<Candidate> row = neighbors[i];
+            while ((size_t)row.size() < k)
+                row.append(padding);
+            f.write((const char*) row.data(), k * sizeof(Candidate));
+        }
+        f.close();
     }
 
     void setBlock(int rowBlock, int columnBlock)
@@ -37,8 +57,10 @@ class knnOutput : public Output
             f.write((const char*) &querySize, sizeof(size_t));
             f.write((const char*) &k, sizeof(size_t));
             headerSize = 2 * sizeof(size_t);
+            neighbors = QVector< QVector<Candidate> >(queryFiles.size());
+            started = true;
         } else {
-            writeBlock();
+            mergeBlock();
         }
 
         this->rowBlock = rowBlock;
@@ -61,26 +83,26 @@ class knnOutput : public Output
         qFatal("Logic error.");
     }
 
-    void writeBlock()
+    static bool moreSimilar(const Candidate &a, const Candidate &b)
     {
-        QFile f(file);
-        if (!f.open(QFile::ReadWrite))
-            qFatal("Unable to open %s for modifying.", qPrintable(file));
-        QVector<Candidate> neighbors; neighbors.reserve(k * blockScores.rows);
+        return a.similarity > b.similarity;
+    }
 
+    void mergeBlock()
+    {
         for (int i=0; i<blockScores.rows; i++) {
-            size_t rank = 0;
-            foreach (const Pair &pair, Common::Sort(OpenCVUtils::matrixToVector<float>(blockScores.row(i)), true)) {
-                if (QString(targetFiles[pair.second]) != QString(queryFiles[rowBlock*this->blockRows+i])) {
-                    Candidate candidate((size_t)pair.second, pair.first);
-                    neighbors.push_back(candidate);
-                    if (++rank >= k) break;
-                }
+            const int row = rowBlock*this->blockRows+i;
+            QVector<Candidate> &rowNeighbors = neighbors[row];
+            for (int j=0; j<blockScores.cols; j++) {
+                const int col = columnBlock*this->blockCols+j;
+                if (QString(targetFiles[col]) != QString(queryFiles[row]))
+                    rowNeighbors.append(Candidate((size_t)col, blockScores.at<float>(i,j)));
             }
+            // Stable, so ties keep the lower target index first
+            std::stable_sort(rowNeighbors.begin(), rowNeighbors.end(), moreSimilar);
+            if ((size_t)rowNeighbors.size() > k)
+                rowNeighbors.resize(k);
         }
-        f.seek(headerSize + sizeof(Candidate)*quint64(rowBlock*this->blockRows)*k);
-        f.write((const char*) neighbors.data(), blockScores.rows * k * sizeof(Candidate));
-        f.close();
     }
 };
 
