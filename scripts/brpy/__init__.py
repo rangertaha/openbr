@@ -18,6 +18,12 @@ def _string_args(n):
     '''
     return [c_char_p]*n
 
+def _bytes(value):
+    '''
+    Encodes str arguments for char* parameters and leaves anything else alone.
+    '''
+    return value.encode() if isinstance(value, str) else value
+
 def _var_string_args_func(func, n, *args):
     '''
     Translates the C functions that are
@@ -28,29 +34,30 @@ def _var_string_args_func(func, n, *args):
     def call_func(one, two, *rest):
         arr_type = c_char_p*len(two)
         func.argtypes = [c_int, arr_type] + _string_args(n) + list(args)
-        arr = arr_type(*map(c_char_p, two))
-        return func(one, arr, *rest)
+        arr = arr_type(*[_bytes(s) for s in two])
+        return func(one, arr, *[_bytes(r) for r in rest])
     return call_func
 
 def _handle_string_func(func, *moretypes):
     '''
-    A helper function to make the C functions 
+    A helper function to make the C functions
     that populate string buffers more pythonic.
-    The functions in the C API return an int 
-    (the length of the returned string buffer) 
+    The functions in the C API return an int
+    (the length of the returned string buffer, with its terminator)
     and put the return value in a string buffer.
-    This function replaces the call to the C obj with two calls - 
-        a) one with empty string to get length
-        b) one with a string of that length to get the actual value
-    Then it returns the string itself. This way, the user of brpy 
-    doesn't need to do this stupid magic for themselves. Hooray!
+    This function replaces the call to the C obj with two calls -
+        a) one with no buffer to get the length
+        b) one with a buffer of that length to get the actual value
+    Then it returns the string itself.
     '''
-    func.argtypes = [c_char_p, c_int] + list(moretypes)
+    if moretypes or not func.argtypes:
+        func.argtypes = [c_char_p, c_int] + list(moretypes)
     def call_func(*args):
-        howlong = func('', 0, *args)
-        msg = 'x'*(howlong-1)
-        func(msg, howlong, *args)
-        return msg
+        args = [_bytes(a) for a in args]
+        howlong = func(None, 0, *args)
+        buf = create_string_buffer(max(howlong, 1))
+        func(buf, len(buf), *args)
+        return buf.value.decode()
     return call_func
 
 # TODO: small wrapper around any objects that need br_free_*
@@ -170,16 +177,14 @@ def init_brpy(br_loc='/usr/local/lib'):
 
     br.br_sdk_path.restype = c_char_p
 
-    def br_get_header_wrap(func):
-        def call_func(matrix, target_gallery, query_gallery):
-            arr_type1 = c_char_p*len(target_gallery)
-            arr_type2 = c_char_p*len(query_gallery)
-            func.argtypes = [c_char_p,arr_type1,arr_type2]
-            arr1 = arr_type1(*map(c_char_p, target_gallery))
-            arr2 = arr_type2(*map(c_char_p, query_gallery))
-            return func(matrix, arr1, arr2)
-        return call_func
     br.br_get_header.argtypes = [c_char_p, POINTER(c_char_p), POINTER(c_char_p)]
+    def br_get_header_wrap(func):
+        def call_func(matrix):
+            target, query = c_char_p(), c_char_p()
+            func(_bytes(matrix), byref(target), byref(query))
+            return (target.value or b'').decode(), (query.value or b'').decode()
+        return call_func
+    br.br_get_header = br_get_header_wrap(br.br_get_header)
 
     br.br_set_header.argtypes = _string_args(3)
 
