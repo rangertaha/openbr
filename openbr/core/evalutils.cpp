@@ -331,12 +331,13 @@ QStringList EvalUtils::computeDetectionResults(const QList<ResolvedDetection> &d
         }
     }
 
+    if (points.isEmpty()) qFatal("Insufficient points.");
+
     debug << QString("Minimum %1 Precision:").arg(discrete ? "Discrete" : "Continuous").leftJustified(32, ' ') << QString("%1").arg(QString::number(points.last().Precision)) << "\n";
     debug << QString("Maximum %1 Recall:").arg(discrete ? "Discrete" : "Continuous").leftJustified(32, ' ') << QString("%1").arg(QString::number(points.last().Recall)) << "\n";
     debug << QString("%1 F1 Score:").arg(discrete ? "Discrete" : "Continuous").leftJustified(32, ' ') << QString("%1").arg(QString::number((points.last().Recall + points.last().Precision) ? 2 * (points.last().Recall * points.last().Precision) / (points.last().Recall + points.last().Precision) : 0)) << "\n";
 
     const int keep = qMin(points.size(), Max_Points);
-    if (keep < 1) qFatal("Insufficient points.");
 
     QStringList lines; lines.reserve(keep);
     if (keep == 1) {

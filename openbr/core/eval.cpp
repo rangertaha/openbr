@@ -902,11 +902,12 @@ float EvalDetection(const QString &predictedGallery, const QString &truthGallery
         lines.reserve(lines.size() + keep);
         float totalOverlap = 0;
         for (int i=0; i<keep; i++) {
-            const float overlap = allDetections[double(i) / double(keep-1) * double(allDetections.size()-1)].overlap;
+            const int index = (keep == 1) ? 0 : int(double(i) / double(keep-1) * double(allDetections.size()-1));
+            const float overlap = allDetections[index].overlap;
             totalOverlap += overlap;
-            lines.append(QString("Overlap,%1,1").arg(QString::number(allDetections[double(i) / double(keep-1) * double(allDetections.size()-1)].overlap)));
+            lines.append(QString("Overlap,%1,1").arg(QString::number(overlap)));
         }
-        averageOverlap = totalOverlap / keep;
+        averageOverlap = (keep > 0) ? totalOverlap / keep : 0;
     }
     lines.append(QString("AverageOverlap,%1,").arg(QString::number(averageOverlap)));
 
@@ -934,6 +935,8 @@ float EvalLandmarking(const QString &predictedGallery, const QString &truthGalle
     QList< QList<float> > pointErrorMagnitudes, pointErrorOrientations;
     QList<float> imageErrors;
     QList<float> normalizedLengths;
+    // Ground truth for each kept prediction, in the same order as predicted
+    TemplateList keptTruth;
     for (int i=0; i<predicted.size(); i++) {
         const QString &predictedName = predictedNames[i];
         int truthIndex;
@@ -971,11 +974,10 @@ float EvalLandmarking(const QString &predictedGallery, const QString &truthGalle
            ) {
             predicted.removeAt(i);
             predictedNames.removeAt(i);
-            truth.removeAt(i);
-            truthNames.removeAt(i);
             i--; skipped++;
             continue;
         }
+        keptTruth.append(truth[truthIndex]);
 
         while (pointErrorMagnitudes.size() < predictedPoints.size()) {
             pointErrorMagnitudes.append(QList<float>());
@@ -999,6 +1001,7 @@ float EvalLandmarking(const QString &predictedGallery, const QString &truthGalle
     }
 
     qDebug("Files skipped: %d", skipped);
+    truth = keptTruth;
 
     // Adjust the point error to not penalize for systematic biases...
     // ... by first calculating the average bias for each point
@@ -1049,7 +1052,8 @@ float EvalLandmarking(const QString &predictedGallery, const QString &truthGalle
     QtUtils::touchDir(QDir("landmarking_examples_predicted"));
 
     // Example
-    {
+    if (!truth.isEmpty()) {
+        sampleIndex = qBound(0, sampleIndex, int(truth.size())-1);
         QScopedPointer<Transform> t(Transform::make("Open+Draw(verbose,rects=false,named=false,location=false)",NULL));
 
         QString filePath = "landmarking_examples_truth/sample.jpg";
@@ -1059,6 +1063,7 @@ float EvalLandmarking(const QString &predictedGallery, const QString &truthGalle
 
     // Get best and worst performing examples
     QList< QPair<float,int> > exampleIndices = Common::Sort(imageErrors,true);
+    totalExamples = qBound(0, totalExamples, int(exampleIndices.size()));
 
     QScopedPointer<Transform> t(Transform::make("Open+CropFromLandmarks(paddingHorizontal=.3,paddingVertical=.3,shiftPoints=true)+Resize(128,method=Area)+Draw(rects=false,pointRadius=2)",NULL));
 
@@ -1088,7 +1093,7 @@ float EvalLandmarking(const QString &predictedGallery, const QString &truthGalle
         averagePointErrors.append(Common::Mean(pointError));
         const int keep = qMin(Max_Points, pointError.size());
         for (int j=0; j<keep; j++)
-            lines.append(QString("Box,%1,%2").arg(QString::number(i), QString::number(pointError[j*(pointError.size()-1)/(keep-1)])));
+            lines.append(QString("Box,%1,%2").arg(QString::number(i), QString::number(pointError[keep == 1 ? 0 : j*(pointError.size()-1)/(keep-1)])));
     }
 
     const float averagePointError = Common::Mean(averagePointErrors);
@@ -1485,6 +1490,10 @@ void EvalEER(const QString &predictedXML, QString gt_property, QString distribut
 
         const int gtLabel = templateList[i].file.get<int>(gt_property);
         const float templateScore = templateList[i].file.get<float>(distribution_property);
+        if (templateScore != templateScore) {
+            qWarning("Skipping %s, its %s is NaN.", qPrintable(templateList[i].file.name), qPrintable(distribution_property));
+            continue;
+        }
         scores.append(qMakePair(templateScore, gtLabel));
 
         if (gtLabel == 1) {
@@ -1512,12 +1521,12 @@ void EvalEER(const QString &predictedXML, QString gt_property, QString distribut
     int truePositives = 0;
     qsizetype index = 0;
     float minDiff = 100, EER = 100, EERThres = 0;
-    float threshold = 0;
 
     while (index < scores.size()) {
-        threshold = threshold + 0.001;
+        // Step through each unique score, like Evaluate does
+        const float threshold = scores[index].first;
         // Compute genuine and imposter statistics at a threshold
-        while ((index < scores.size()) && (scores[index].first < threshold)) {
+        while ((index < scores.size()) && (scores[index].first == threshold)) {
             if (scores[index].second) {
                 truePositives++;
             } else {
