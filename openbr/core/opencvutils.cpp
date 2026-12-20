@@ -15,9 +15,7 @@
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 #include <opencv2/highgui/highgui.hpp>
-#include <opencv2/highgui/highgui_c.h>
 #include <opencv2/imgproc/imgproc.hpp>
-#include <opencv2/imgproc/imgproc_c.h>
 #include <openbr/openbr_plugin.h>
 
 #include "opencvutils.h"
@@ -78,7 +76,7 @@ void OpenCVUtils::showImage(const Mat &src, const QString &window, bool waitKey)
 
 void OpenCVUtils::cvtGray(const Mat &src, Mat &dst)
 {
-    if      (src.channels() == 3) cvtColor(src, dst, CV_BGR2GRAY);
+    if      (src.channels() == 3) cvtColor(src, dst, cv::COLOR_BGR2GRAY);
     else if (src.channels() == 1) dst = src;
     else                          qFatal("Invalid channel count");
 }
@@ -268,7 +266,8 @@ void OpenCVUtils::storeModel(const cv::Ptr<cv::Algorithm> &model, QDataStream &s
 {
     // Create local file
     QTemporaryFile tempFile;
-    tempFile.open();
+    if (!tempFile.open())
+        qFatal("Failed to create a temporary file for the model.");
     tempFile.close();
 
     // Save MLP to local file
@@ -277,7 +276,8 @@ void OpenCVUtils::storeModel(const cv::Ptr<cv::Algorithm> &model, QDataStream &s
     fs.release();
 
     // Copy local file contents to stream
-    tempFile.open();
+    if (!tempFile.open())
+        qFatal("Failed to reopen the temporary model file.");
     QByteArray data = tempFile.readAll();
     tempFile.close();
     stream << data;
@@ -291,7 +291,8 @@ void OpenCVUtils::loadModel(cv::Ptr<cv::Algorithm> model, QDataStream &stream)
 
     // Create local file
     QTemporaryFile tempFile(QDir::tempPath()+"/model");
-    tempFile.open();
+    if (!tempFile.open())
+        qFatal("Failed to create a temporary file for the model.");
     tempFile.write(data);
     tempFile.close();
 

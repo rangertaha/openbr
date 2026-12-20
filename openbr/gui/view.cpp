@@ -10,22 +10,22 @@ View::View(QWidget *parent)
     , agCount(parent)
 {
     agFormat.addAction("Photo");
-    agFormat.actions().last()->setShortcut(Qt::ControlModifier + Qt::Key_D);
+    agFormat.actions().last()->setShortcut(Qt::ControlModifier | Qt::Key_D);
     agFormat.addAction("Registered");
-    agFormat.actions().last()->setShortcut(Qt::ControlModifier + Qt::Key_R);
+    agFormat.actions().last()->setShortcut(Qt::ControlModifier | Qt::Key_R);
     agFormat.addAction("Enhanced");
-    agFormat.actions().last()->setShortcut(Qt::ControlModifier + Qt::Key_E);
+    agFormat.actions().last()->setShortcut(Qt::ControlModifier | Qt::Key_E);
     agFormat.addAction("Features");
-    agFormat.actions().last()->setShortcut(Qt::ControlModifier + Qt::Key_F);
+    agFormat.actions().last()->setShortcut(Qt::ControlModifier | Qt::Key_F);
 
     agCount.addAction("1");
-    agCount.actions().last()->setShortcut(Qt::ControlModifier + Qt::Key_1);
+    agCount.actions().last()->setShortcut(Qt::ControlModifier | Qt::Key_1);
     agCount.addAction("4");
-    agCount.actions().last()->setShortcut(Qt::ControlModifier + Qt::Key_2);
+    agCount.actions().last()->setShortcut(Qt::ControlModifier | Qt::Key_2);
     agCount.addAction("9");
-    agCount.actions().last()->setShortcut(Qt::ControlModifier + Qt::Key_3);
+    agCount.actions().last()->setShortcut(Qt::ControlModifier | Qt::Key_3);
     agCount.addAction("16");
-    agCount.actions().last()->setShortcut(Qt::ControlModifier + Qt::Key_4);
+    agCount.actions().last()->setShortcut(Qt::ControlModifier | Qt::Key_4);
 
     addActions(agFormat.actions());
     addSeparator();

@@ -516,11 +516,11 @@ float InplaceEval(const QString &simmat, const QString &mask, const QString &csv
     maskRow.create(1, maskCols, CV_8UC1);
     for (size_t i=0; i<simmatRows; i++) {
         qint64 bytesRead = simmatFile.read((char*)simmatRow.data, simmatCols * sizeof(BEE::SimmatValue));
-        if (bytesRead != simmatCols * sizeof(BEE::SimmatValue))
+        if (bytesRead != (qint64)(simmatCols * sizeof(BEE::SimmatValue)))
             qFatal("Didn't read complete matrix row!");
 
         bytesRead = maskFile.read((char*)maskRow.data, maskCols * sizeof(BEE::MaskValue));
-        if (bytesRead != maskCols * sizeof(BEE::MaskValue))
+        if (bytesRead != (qint64)(maskCols * sizeof(BEE::MaskValue)))
             qFatal("Didn't read complete mask row!");
 
         // DET
@@ -1510,7 +1510,7 @@ void EvalEER(const QString &predictedXML, QString gt_property, QString distribut
 
     int falsePositives = 0;
     int truePositives = 0;
-    size_t index = 0;
+    qsizetype index = 0;
     float minDiff = 100, EER = 100, EERThres = 0;
     float threshold = 0;
 

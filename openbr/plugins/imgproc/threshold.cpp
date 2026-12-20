@@ -41,7 +41,7 @@ private:
         dst = src;
 
         Mat mask;
-        threshold(src, mask, thresh, maxValue, otsu ? type+THRESH_OTSU : type);
+        threshold(src, mask, thresh, maxValue, otsu ? int(type) | THRESH_OTSU : int(type));
 
         dst.file.set("Mask",QVariant::fromValue(mask));
     }

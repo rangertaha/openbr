@@ -92,7 +92,8 @@ struct RPlot
 
         // Copy plot_utils.R into output script
         QFile plot_utils(":/plotting/plot_utils.R");
-        plot_utils.open(QIODevice::ReadOnly | QFile::Text);
+        if (!plot_utils.open(QIODevice::ReadOnly | QFile::Text))
+            qFatal("Failed to open plot_utils.R.");
         QTextStream in(&plot_utils);
         file.write(qPrintable(in.readAll()));
 

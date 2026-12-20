@@ -270,8 +270,8 @@ class CascadeTransform : public MetaTransform
         QTemporaryFile posFile;
         QTemporaryFile negFile;
 
-        posFile.open();
-        negFile.open();
+        if (!posFile.open() || !negFile.open())
+            qFatal("Failed to create temporary sample lists.");
 
         QTextStream posStream(&posFile);
         QTextStream negStream(&negFile);

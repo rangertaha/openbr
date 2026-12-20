@@ -63,7 +63,7 @@ void TemplateViewer::setMousePoint(const QPointF &mousePoint)
 void TemplateViewer::setFormat(const QString &format)
 {
     this->format = format;
-    QtConcurrent::run(&TemplateViewer::refreshImage, this);
+    (void)QtConcurrent::run(&TemplateViewer::refreshImage, this);
 }
 
 /*** PRIVATE ***/

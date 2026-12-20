@@ -48,21 +48,24 @@ class BinaryGallery : public Gallery
                 qFatal("Failed to set stdin to binary mode!");
 #endif // _WIN32
 
-            gallery.open(stdin, QFile::ReadOnly);
+            if (!gallery.open(stdin, QFile::ReadOnly))
+                qFatal("Failed to open stdin.");
         } else if (baseName == "stdout") {
 #ifdef _WIN32
             if(_setmode(_fileno(stdout), _O_BINARY) == -1)
                 qFatal("Failed to set stdout to binary mode!");
 #endif // _WIN32
 
-            gallery.open(stdout, QFile::WriteOnly);
+            if (!gallery.open(stdout, QFile::WriteOnly))
+                qFatal("Failed to open stdout.");
         } else if (baseName == "stderr") {
 #ifdef _WIN32
             if(_setmode(_fileno(stderr), _O_BINARY) == -1)
                 qFatal("Failed to set stderr to binary mode!");
 #endif // _WIN32
 
-            gallery.open(stderr, QFile::WriteOnly);
+            if (!gallery.open(stderr, QFile::WriteOnly))
+                qFatal("Failed to open stderr.");
         } else {
             // Defer opening the file, in the general case we don't know if we
             // need read or write mode yet
