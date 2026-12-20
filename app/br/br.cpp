@@ -79,11 +79,12 @@ public:
             fun = argv[0];
             if (fun[0] == '-') fun++;
             parc = 0;
-            bool isNumber = false;
-            QString(argv[parc+1]).toDouble(&isNumber);
-            while ((parc+1 < argc) && ((argv[parc+1][0] != '-') || isNumber)) {
-                parc++;
+            // Arguments from br_read_pipe have no trailing NULL, so don't look past argc
+            while (parc+1 < argc) {
+                bool isNumber = false;
                 QString(argv[parc+1]).toDouble(&isNumber);
+                if ((argv[parc+1][0] == '-') && !isNumber) break;
+                parc++;
             }
             parv = (const char **)&argv[1];
             argc = argc - (parc+1);
@@ -91,17 +92,17 @@ public:
 
             // Core Tasks
             if (!strcmp(fun, "train")) {
-                check(parc >= 1, "Insufficient parameter count for 'train'.");
+                if (!check(parc >= 1, "Insufficient parameter count for 'train'.")) continue;
                 br_train_n(parc == 1 ? 1 : parc-1, parv, parc == 1 ? "" : parv[parc-1]);
             } else if (!strcmp(fun, "enroll")) {
-                check(parc >= 1, "Insufficient parameter count for 'enroll'.");
+                if (!check(parc >= 1, "Insufficient parameter count for 'enroll'.")) continue;
                 if (parc == 1) br_enroll(parv[0]);
                 else           br_enroll_n(parc-1, parv, parv[parc-1]);
             } else if (!strcmp(fun, "compare")) {
-                check((parc >= 2) && (parc <= 3), "Incorrect parameter count for 'compare'.");
+                if (!check((parc >= 2) && (parc <= 3), "Incorrect parameter count for 'compare'.")) continue;
                 br_compare(parv[0], parv[1], parc == 3 ? parv[2] : "");
             } else if (!strcmp(fun, "eval")) {
-                check((parc >= 1) && (parc <= 4), "Incorrect parameter count for 'eval'.");
+                if (!check((parc >= 1) && (parc <= 4), "Incorrect parameter count for 'eval'.")) continue;
                 if (parc == 1) {
                     br_eval(parv[0], "", "", 0);
                 } else if (parc == 2) {
@@ -124,130 +125,130 @@ public:
                     br_eval(parv[0], parv[1], parv[2], atoi(parv[3]));
                 }
             } else if (!strcmp(fun, "plot")) {
-                check(parc >= 2, "Incorrect parameter count for 'plot'.");
+                if (!check(parc >= 2, "Incorrect parameter count for 'plot'.")) continue;
                 br_plot(parc-1, parv, parv[parc-1], true);
             }
 
             // Secondary Tasks
             else if (!strcmp(fun, "fuse")) {
-                check(parc >= 4, "Insufficient parameter count for 'fuse'.");
+                if (!check(parc >= 4, "Insufficient parameter count for 'fuse'.")) continue;
                 br_fuse(parc-3, parv, parv[parc-3], parv[parc-2], parv[parc-1]);
             } else if (!strcmp(fun, "cluster")) {
-                check(parc >= 3, "Insufficient parameter count for 'cluster'.");
+                if (!check(parc >= 3, "Insufficient parameter count for 'cluster'.")) continue;
                 br_cluster(parc-2, parv, atof(parv[parc-2]), parv[parc-1]);
             } else if (!strcmp(fun, "makeMask")) {
-                check(parc >= 3, "Incorrect parameter count for 'makeMask'.");
+                if (!check(parc >= 3, "Incorrect parameter count for 'makeMask'.")) continue;
                 br_make_mask(parv[0], parv[1], parv[2], parc == 3 ? "" : parv[3]);
             } else if (!strcmp(fun, "makePairwiseMask")) {
-                check(parc >= 3, "Incorrect parameter count for 'makePairwiseMask'.");
+                if (!check(parc >= 3, "Incorrect parameter count for 'makePairwiseMask'.")) continue;
                 br_make_pairwise_mask(parv[0], parv[1], parv[2], parc == 3 ? "" : parv[3]);
             } else if (!strcmp(fun, "combineMasks")) {
-                check(parc >= 4, "Insufficient parameter count for 'combineMasks'.");
+                if (!check(parc >= 4, "Insufficient parameter count for 'combineMasks'.")) continue;
                 br_combine_masks(parc-2, parv, parv[parc-2], parv[parc-1]);
             } else if (!strcmp(fun, "cat")) {
-                check(parc >= 2, "Insufficient parameter count for 'cat'.");
+                if (!check(parc >= 2, "Insufficient parameter count for 'cat'.")) continue;
                 br_cat(parc-1, parv, parv[parc-1]);
             } else if (!strcmp(fun, "convert")) {
-                check(parc == 3, "Incorrect parameter count for 'convert'.");
+                if (!check(parc == 3, "Incorrect parameter count for 'convert'.")) continue;
                 br_convert(parv[0], parv[1], parv[2]);
             } else if (!strcmp(fun, "assertEval")) {
-                check(parc == 3, "Incorrect parameter count for 'assertEval'.");
+                if (!check(parc == 3, "Incorrect parameter count for 'assertEval'.")) continue;
                 br_assert_eval(parv[0], parv[1], atof(parv[2]));
             } else if (!strcmp(fun, "evalClassification")) {
-                check(parc >= 2 && parc <= 4, "Incorrect parameter count for 'evalClassification'.");
+                if (!check(parc >= 2 && parc <= 4, "Incorrect parameter count for 'evalClassification'.")) continue;
                 br_eval_classification(parv[0], parv[1], parc >= 3 ? parv[2] : "", parc >= 4 ? parv[3] : "");
             } else if (!strcmp(fun, "evalClustering")) {
-                check((parc >= 2) && (parc <= 5), "Incorrect parameter count for 'evalClustering'.");
+                if (!check((parc >= 2) && (parc <= 5), "Incorrect parameter count for 'evalClustering'.")) continue;
                 br_eval_clustering(parv[0], parv[1], parc > 2 ? parv[2] : "", parc > 3 ? atoi(parv[3]) : 1, parc > 4 ? parv[4] : "");
             } else if (!strcmp(fun, "evalDetection")) {
-                check((parc >= 2) && (parc <= 9), "Incorrect parameter count for 'evalDetection'.");
+                if (!check((parc >= 2) && (parc <= 9), "Incorrect parameter count for 'evalDetection'.")) continue;
                 br_eval_detection(parv[0], parv[1], parc >= 3 ? parv[2] : "", parc >= 4 ? atoi(parv[3]) : 0, parc >= 5 ? atoi(parv[4]) : 0, parc >= 6 ? atoi(parv[5]) : 0, parc >= 7 ? atof(parv[6]) : 0, parc >= 8 ? parv[7] : "", parc >= 9 ? atof(parv[8]) : 0.5f);
             } else if (!strcmp(fun, "evalLandmarking")) {
-                check((parc >= 2) && (parc <= 7), "Incorrect parameter count for 'evalLandmarking'.");
+                if (!check((parc >= 2) && (parc <= 7), "Incorrect parameter count for 'evalLandmarking'.")) continue;
                 br_eval_landmarking(parv[0], parv[1], parc >= 3 ? parv[2] : "", parc >= 4 ? atoi(parv[3]) : 0, parc >= 5 ? atoi(parv[4]) : 1,  parc >= 6 ? atoi(parv[5]) : 0, parc >= 7 ? atoi(parv[6]) : 5);
             } else if (!strcmp(fun, "evalRegression")) {
-                check(parc >= 2 && parc <= 5, "Incorrect parameter count for 'evalRegression'.");
+                if (!check(parc >= 2 && parc <= 5, "Incorrect parameter count for 'evalRegression'.")) continue;
                 br_eval_regression(parv[0], parv[1], parc >= 3 ? parv[2] : "", parc >= 4 ? parv[3] : "", parc >= 5 ? parv[4] : "true");
             } else if (!strcmp(fun, "evalKNN")) {
-                check(parc >= 2 && parc <= 3, "Incorrect parameter count for 'evalKNN'.");
+                if (!check(parc >= 2 && parc <= 3, "Incorrect parameter count for 'evalKNN'.")) continue;
                 br_eval_knn(parv[0], parv[1], parc > 2 ? parv[2] : "");
             } else if (!strcmp(fun, "evalEER")) {
-                check(parc >=1 && parc <=4 , "Incorrect parameter count for 'evalEER'.");
+                if (!check(parc >=1 && parc <=4 , "Incorrect parameter count for 'evalEER'.")) continue;
                 br_eval_eer(parv[0], parc > 1 ? parv[1] : "", parc > 2 ? parv[2] : "", parc > 3 ? parv[3] : "");
             } else if (!strcmp(fun, "pairwiseCompare")) {
-                check((parc >= 2) && (parc <= 3), "Incorrect parameter count for 'pairwiseCompare'.");
+                if (!check((parc >= 2) && (parc <= 3), "Incorrect parameter count for 'pairwiseCompare'.")) continue;
                 br_pairwise_compare(parv[0], parv[1], parc == 3 ? parv[2] : "");
             } else if (!strcmp(fun, "inplaceEval")) {
-                check(parc == 3, "Incorrect parameter count for 'inplaceEval'.");
+                if (!check(parc == 3, "Incorrect parameter count for 'inplaceEval'.")) continue;
                 br_inplace_eval(parv[0], parv[1], parv[2]);
             } else if (!strcmp(fun, "plotDetection")) {
-                check(parc >= 2, "Incorrect parameter count for 'plotDetection'.");
+                if (!check(parc >= 2, "Incorrect parameter count for 'plotDetection'.")) continue;
                 br_plot_detection(parc-1, parv, parv[parc-1], true);
             } else if (!strcmp(fun, "plotLandmarking")) {
-                check(parc >= 2, "Incorrect parameter count for 'plotLandmarking'.");
+                if (!check(parc >= 2, "Incorrect parameter count for 'plotLandmarking'.")) continue;
                 br_plot_landmarking(parc-1, parv, parv[parc-1], true);
             } else if (!strcmp(fun, "plotMetadata")) {
-                check(parc >= 2, "Incorrect parameter count for 'plotMetadata'.");
+                if (!check(parc >= 2, "Incorrect parameter count for 'plotMetadata'.")) continue;
                 br_plot_metadata(parc-1, parv, parv[parc-1], true);
             } else if (!strcmp(fun, "plotKNN")) {
-                check(parc >=2, "Incorrect parameter count for 'plotKNN'.");
+                if (!check(parc >=2, "Incorrect parameter count for 'plotKNN'.")) continue;
                 br_plot_knn(parc-1, parv, parv[parc-1], true);
             } else if (!strcmp(fun, "plotEER")) {
-                check(parc >= 2, "Incorrect parameter count for 'plotEER'.");
+                if (!check(parc >= 2, "Incorrect parameter count for 'plotEER'.")) continue;
                 br_plot_eer(parc-1, parv, parv[parc-1], true);
             } else if (!strcmp(fun, "project")) {
-                check(parc == 2, "Insufficient parameter count for 'project'.");
+                if (!check(parc == 2, "Insufficient parameter count for 'project'.")) continue;
                 br_project(parv[0], parv[1]);
             } else if (!strcmp(fun, "deduplicate")) {
-                check(parc == 3, "Incorrect parameter count for 'deduplicate'.");
+                if (!check(parc == 3, "Incorrect parameter count for 'deduplicate'.")) continue;
                 br_deduplicate(parv[0], parv[1], parv[2]);
             } else if (!strcmp(fun, "likely")) {
-                check(parc == 3, "Incorrect parameter count for 'likely'.");
+                if (!check(parc == 3, "Incorrect parameter count for 'likely'.")) continue;
                 br_likely(parv[0], parv[1], parv[2]);
             }
 
             // Miscellaneous
             else if (!strcmp(fun, "help")) {
-                check(parc == 0, "No parameters expected for 'help'.");
+                if (!check(parc == 0, "No parameters expected for 'help'.")) continue;
                 help();
             } else if (!strcmp(fun, "gui")) {
                 // Do nothing because we checked for this flag prior to initialization
             } else if (!strcmp(fun, "objects")) {
-                check(parc <= 2, "Incorrect parameter count for 'objects'.");
+                if (!check(parc <= 2, "Incorrect parameter count for 'objects'.")) continue;
                 int size = br_objects(NULL, 0, parc >= 1 ? parv[0] : ".*", parc >= 2 ? parv[1] : ".*");
                 char *temp = new char[size];
                 br_objects(temp, size, parc >= 1 ? parv[0] : ".*", parc >= 2 ? parv[1] : ".*");
                 printf("%s\n", temp);
                 delete [] temp;
             } else if (!strcmp(fun, "about")) {
-                check(parc == 0, "No parameters expected for 'about'.");
+                if (!check(parc == 0, "No parameters expected for 'about'.")) continue;
                 printf("%s\n", br_about());
             } else if (!strcmp(fun, "version")) {
-                check(parc == 0, "No parameters expected for 'version'.");
+                if (!check(parc == 0, "No parameters expected for 'version'.")) continue;
                 printf("%s\n", br_version());
             } else if (!strcmp(fun, "daemon")) {
-                check(parc == 1, "Incorrect parameter count for 'daemon'.");
+                if (!check(parc == 1, "Incorrect parameter count for 'daemon'.")) continue;
                 daemon = true;
                 daemon_pipe = parv[0];
             } else if (!strcmp(fun, "slave")) {
                 // This is used internally by processWrapper, if you want to remove it, also remove
                 // plugins/core/processwrapper.cpp
-                check(parc == 1, "Incorrect parameter count for 'slave'");
+                if (!check(parc == 1, "Incorrect parameter count for 'slave'")) continue;
                 br_slave_process(parv[0]);
             } else if (!strcmp(fun, "exit")) {
-                check(parc == 0, "No parameters expected for 'exit'.");
+                if (!check(parc == 0, "No parameters expected for 'exit'.")) continue;
                 daemon = false;
             } else if (!strcmp(fun, "getHeader")) {
-                check(parc == 1, "Incorrect parameter count for 'getHeader'.");
+                if (!check(parc == 1, "Incorrect parameter count for 'getHeader'.")) continue;
                 const char *target_gallery, *query_gallery;
                 br_get_header(parv[0], &target_gallery, &query_gallery);
                 printf("%s\n%s\n", target_gallery, query_gallery);
             } else if (!strcmp(fun, "setHeader")) {
-                check(parc == 3, "Incorrect parameter count for 'setHeader'.");
+                if (!check(parc == 3, "Incorrect parameter count for 'setHeader'.")) continue;
                 br_set_header(parv[0], parv[1], parv[2]);
             } else if (!strcmp(fun, "srand")) {
-                check(parc == 1, "Incorrect parameter count for 'srand'.");
-                srand(atoi(parv[1]));
+                if (!check(parc == 1, "Incorrect parameter count for 'srand'.")) continue;
+                srand(atoi(parv[0]));
             } else if (!strcmp(fun, "br")) {
                 printf("That's me!\n");
             } else if (parc <= 1) {
@@ -261,12 +262,12 @@ public:
     }
 
 private:
-    static void check(bool condition, const char *error_message)
+    // Prints the error and returns false so the caller skips the command
+    static bool check(bool condition, const char *error_message)
     {
-        if (!condition) {
+        if (!condition)
             printf("%s\n", error_message);
-            QCoreApplication::exit();
-        }
+        return condition;
     }
 
     static void help()

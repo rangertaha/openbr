@@ -330,33 +330,21 @@ struct AlgorithmCore
 
         TemplateList t = i->read();
 
-        Output *o = Output::make(QString("buffer.tail[selfSimilar,threshold=%1,atLeast=0]").arg(QString::number(threshold)),inputFiles,inputFiles);
+        if (t.size() != inputFiles.size())
+            qFatal("Read %lld templates from %s, expected %lld.", t.size(), qPrintable(inputGallery.flat()), inputFiles.size());
 
-        // Compare to global tail output
-        distance->compare(t,t,o);
+        QScopedPointer<MatrixOutput> o(MatrixOutput::make(inputFiles, inputFiles));
+        distance->compare(t,t,o.data());
 
-        delete o;
+        // For each pair scoring at or above the threshold, drop the earlier file
+        QSet<int> duplicates;
+        for (int i=0; i<o->data.rows; i++)
+            for (int j=0; j<i; j++)
+                if (o->data.at<float>(i,j) >= threshold)
+                    duplicates.insert(j);
 
-        QString buffer(Globals->buffer);
-
-        QStringList tail = buffer.split("\n");
-
-        // Remove header
-        tail.removeFirst();
-
-        QStringList toRemove;
-        foreach (const QString &s, tail)
-            toRemove.append(s.split(',').at(1));
-
-        QSet<QString> duplicates = QSet<QString>(toRemove.cbegin(), toRemove.cend());
-
-        QStringList fileNames = inputFiles.names();
-
-        QList<int> indices;
-        foreach (const QString &d, duplicates)
-            indices.append(fileNames.indexOf(d));
-
-        std::sort(indices.begin(),indices.end(),std::greater<float>());
+        QList<int> indices(duplicates.cbegin(), duplicates.cend());
+        std::sort(indices.begin(),indices.end(),std::greater<int>());
 
         qDebug("\n%lld duplicates removed.", indices.size());
 
