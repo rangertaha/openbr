@@ -786,20 +786,32 @@ QDataStream &operator<<(QDataStream &stream, const Mat &m)
 QDataStream &operator>>(QDataStream &stream, Mat &m)
 {
     // Read header
-    int rows, cols, type;
-    stream >> rows >> cols >> type;
+    int rows, cols, type, len;
+    stream >> rows >> cols >> type >> len;
+    if (stream.status() != QDataStream::Ok)
+        qFatal("Mat deserialization failure, truncated header.");
+    if ((rows < 0) || (cols < 0) || (type & ~CV_MAT_TYPE_MASK) || (CV_MAT_DEPTH(type) > CV_16F))
+        qFatal("Mat deserialization failure, invalid header: rows=%d cols=%d type=%d.", rows, cols, type);
+    const qint64 expected = qint64(rows) * qint64(cols) * qint64(CV_ELEM_SIZE(type));
+    if (expected != qint64(len))
+        qFatal("Mat deserialization failure, %dx%d of type %d needs %lld bytes, the stream says %d.",
+               rows, cols, type, expected, len);
     m.create(rows, cols, type);
-
-    int len;
-    stream >> len;
     char *data = (char*) m.data;
 
     // In certain circumstances, like reading from stdin or sockets, we may not
     // be given all the data we need at once because it isn't available yet.
-    // So we loop until it we get it.
+    // So we loop until we get it, waiting on devices that can wait.
     while (len > 0) {
         const int read = stream.readRawData(data, len);
-        if (read == -1) qFatal("Mat deserialization failure, exptected %d more bytes.", len);
+        if (read < 0)
+            qFatal("Mat deserialization failure, expected %d more bytes.", len);
+        if (read == 0) {
+            QIODevice *device = stream.device();
+            if (!device || !device->waitForReadyRead(-1))
+                qFatal("Mat deserialization failure, stream ended %d bytes early.", len);
+            continue;
+        }
         data += read;
         len -= read;
     }
