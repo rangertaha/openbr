@@ -177,7 +177,7 @@ TemplateList knnFromGallery(const QString & galleryName, bool inMemory, const QS
 
     QSharedPointer <Transform> projector;
     if (inMemory)
-        projector = QSharedPointer<Transform> (br::wrapTransform(compareCollect.data(), "Stream(readMode=StreamGallery, endPoint=Discard"));
+        projector = QSharedPointer<Transform> (br::wrapTransform(compareCollect.data(), "Stream(readMode=StreamGallery, endPoint=Discard)"));
     else
         projector = QSharedPointer<Transform> (br::wrapTransform(compareCollect.data(), "Stream(readMode=StreamGallery, endPoint=LogNN("+outFile+")+DiscardTemplates)"));
 
@@ -207,7 +207,7 @@ Neighborhood br::knnFromGallery(const QString &gallery, int k)
     Neighborhood neighborhood;
     foreach (const Template &t, res) {
         Neighbors neighbors = t.file.get<Neighbors>("neighbors");
-        neighbors.append(neighbors);
+        neighborhood.append(neighbors);
     }
 
     return neighborhood;
