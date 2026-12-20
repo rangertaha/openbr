@@ -1304,11 +1304,19 @@ void readKNN(size_t &probeCount, size_t &k, QVector<Candidate> &neighbors, const
     QFile file(fileName);
     if (!file.open(QFile::ReadOnly))
         qFatal("Failed to open k-NN file for reading!");
-    file.read((char*) &probeCount, sizeof(size_t));
-    file.read((char*) &k, sizeof(size_t));
+    if ((file.read((char*) &probeCount, sizeof(size_t)) != sizeof(size_t)) ||
+        (file.read((char*) &k, sizeof(size_t)) != sizeof(size_t)))
+        qFatal("k-NN file %s is too short for its header.", qPrintable(fileName));
+
+    // Check the counts against the file before allocating anything
+    const quint64 dataSize = quint64(file.size()) - 2 * sizeof(size_t);
+    if ((k != 0) && (probeCount > dataSize / sizeof(Candidate) / k))
+        qFatal("k-NN file %s is too short for %zu probes with k = %zu.", qPrintable(fileName), probeCount, k);
     neighbors.resize(probeCount * k);
 
-    file.read((char*) neighbors.data(), probeCount * k * sizeof(Candidate));
+    const qint64 bytes = qint64(probeCount * k * sizeof(Candidate));
+    if (file.read((char*) neighbors.data(), bytes) != bytes)
+        qFatal("Failed to read the k-NN data from %s.", qPrintable(fileName));
 }
 
 void readKNNTruth(size_t probeCount, QVector< QList<size_t> > &groundTruth, const QString &fileName)
@@ -1320,6 +1328,8 @@ void readKNNTruth(size_t probeCount, QVector< QList<size_t> > &groundTruth, cons
     size_t i=0;
     while (!truthFile.atEnd()) {
         const QString line = truthFile.readLine().trimmed();
+        if (i >= probeCount)
+            qFatal("Invalid ground truth file, more lines than the %zu probes!", probeCount);
         if (!line.isEmpty()) {
             foreach (const QString &index, line.split('\t')) {
                 bool ok;
