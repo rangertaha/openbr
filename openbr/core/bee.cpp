@@ -229,7 +229,7 @@ void makeMask(const QString &targetInput, const QString &queryInput, const QStri
     qDebug("Making mask from %s and %s to %s", qPrintable(targetInput), qPrintable(queryInput), qPrintable(mask));
     const FileList targets = TemplateList::fromGallery(targetInput).files();
     const FileList queries = (queryInput == ".") ? targets : TemplateList::fromGallery(queryInput).files();
-    const int partitions = targets.first().get<int>("crossValidate");
+    const int partitions = targets.isEmpty() ? 0 : targets.first().get<int>("crossValidate");
     if (partitions <= 0) {
         writeMatrix(makeMask(targets, queries, key), mask, targetInput, queryInput);
     } else {
@@ -245,7 +245,7 @@ void makePairwiseMask(const QString &targetInput, const QString &queryInput, con
     qDebug("Making pairwise mask from %s and %s to %s", qPrintable(targetInput), qPrintable(queryInput), qPrintable(mask));
     const FileList targets = TemplateList::fromGallery(targetInput).files();
     const FileList queries = (queryInput == ".") ? targets : TemplateList::fromGallery(queryInput).files();
-    const int partitions = targets.first().get<int>("crossValidate");
+    const int partitions = targets.isEmpty() ? 0 : targets.first().get<int>("crossValidate");
     if (partitions <= 0) {
         writeMatrix(makePairwiseMask(targets, queries, key), mask, targetInput, queryInput);
     } else {
@@ -260,6 +260,9 @@ Mat makePairwiseMask(const FileList &targets, const FileList &queries, const QSt
 {
     // TODO: Direct use of "Label" isn't general, also would prefer to use indexProperty, rather than
     // doing string comparisons (but that isn't implemented yet for FileList) -cao
+    if (targets.size() != queries.size())
+        qFatal("Pairwise mask needs as many targets as queries, got %lld targets and %lld queries.", targets.size(), queries.size());
+
     const QStringList targetLabels = File::get<QString>(targets, "Label", "-1");
     const QStringList queryLabels = File::get<QString>(queries, "Label", "-1");
     const QList<int> targetPartitions = targets.crossValidationPartitions();
@@ -340,6 +343,12 @@ void combineMasks(const QStringList &inputMasks, const QString &outputMask, cons
         masks.append(readMatrix(inputMask));
     if (masks.size() < 2)
         qFatal("Expected at least two masks.");
+    for (int k=0; k<masks.size(); k++) {
+        if (masks[k].type() != CV_8UC1)
+            qFatal("%s is not a mask.", qPrintable(inputMasks[k]));
+        if ((masks[k].rows != masks.first().rows) || (masks[k].cols != masks.first().cols))
+            qFatal("Mask %s is %dx%d, expected %dx%d.", qPrintable(inputMasks[k]), masks[k].rows, masks[k].cols, masks.first().rows, masks.first().cols);
+    }
 
     const int rows = masks.first().rows;
     const int columns = masks.first().cols;
