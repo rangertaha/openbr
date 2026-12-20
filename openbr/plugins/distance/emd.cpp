@@ -29,25 +29,29 @@ private:
 
     float compare(const Template &a, const Template &b) const
     {
-        const int dims_a = a.m().rows > 1 ? 3 : 2;
-        const int dims_b = b.m().rows > 1 ? 3 : 2;
+        Mat ma, mb;
+        a.m().convertTo(ma, CV_32F);
+        b.m().convertTo(mb, CV_32F);
 
-        Mat sig_a(a.m().cols, dims_a, CV_32FC1);
-        Mat sig_b(b.m().cols, dims_b, CV_32FC1);
+        const int dims_a = ma.rows > 1 ? 3 : 2;
+        const int dims_b = mb.rows > 1 ? 3 : 2;
 
-        for (int i=0; i<a.m().rows; i++) {
-            for (int j=0; j<a.m().cols; j++) {
-                sig_a.at<float>(i*a.m().cols+j,0) = a.m().at<float>(i,j);
-                sig_a.at<float>(i*a.m().cols+j,1) = j;
-                if (dims_a == 3) sig_a.at<float>(i*a.m().cols+j,2) = i;
+        Mat sig_a(ma.rows*ma.cols, dims_a, CV_32FC1);
+        Mat sig_b(mb.rows*mb.cols, dims_b, CV_32FC1);
+
+        for (int i=0; i<ma.rows; i++) {
+            for (int j=0; j<ma.cols; j++) {
+                sig_a.at<float>(i*ma.cols+j,0) = ma.at<float>(i,j);
+                sig_a.at<float>(i*ma.cols+j,1) = j;
+                if (dims_a == 3) sig_a.at<float>(i*ma.cols+j,2) = i;
             }
         }
 
-        for (int i=0; i<b.m().rows; i++) {
-            for (int j=0; j<b.m().cols; j++) {
-                sig_b.at<float>(i*b.m().cols+j,0) = b.m().at<float>(i,j);
-                sig_b.at<float>(i*b.m().cols+j,1) = j;
-                if (dims_b == 3) sig_a.at<float>(i*b.m().cols+j,2) = i;
+        for (int i=0; i<mb.rows; i++) {
+            for (int j=0; j<mb.cols; j++) {
+                sig_b.at<float>(i*mb.cols+j,0) = mb.at<float>(i,j);
+                sig_b.at<float>(i*mb.cols+j,1) = j;
+                if (dims_b == 3) sig_b.at<float>(i*mb.cols+j,2) = i;
             }
         }
 

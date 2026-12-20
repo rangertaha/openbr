@@ -36,7 +36,7 @@ class FirstTransform : public UntrainableMetaTransform
         // so we gotta anticipate an empty Template
         if (src.empty()) return;
         dst.file = src.file;
-        dst = src.m();
+        dst = src.first();
     }
 };
 

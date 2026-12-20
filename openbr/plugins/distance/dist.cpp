@@ -93,8 +93,12 @@ private:
         return negLogPlusOne ? -log(result+1) : result;
     }
 
-    static float cosine(const Mat &a, const Mat &b)
+    static float cosine(const Mat &ma, const Mat &mb)
     {
+        Mat a, b;
+        ma.reshape(1).convertTo(a, CV_32F);
+        mb.reshape(1).convertTo(b, CV_32F);
+
         float dot = 0;
         float magA = 0;
         float magB = 0;

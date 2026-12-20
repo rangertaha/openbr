@@ -111,22 +111,31 @@ class CrossValidateTransform : public MetaTransform
             transforms[0]->project(partitioned, dst);
             return;
         }
+        dst.clear();
         for (int i=0; i<partitioned.size(); i++) {
             int partition = partitioned[i].file.get<int>("Partition", 0);
-            transforms[partition]->project(partitioned, dst);
+            // If we want to duplicate templates but use the same training data
+            // for all partitions (i.e. transforms.size() == 1), we need to
+            // restrict the partition
+            if ((partition < 0) || (partition >= transforms.size()))
+                partition = 0;
+            TemplateList single, projected;
+            single.append(partitioned[i]);
+            transforms[partition]->project(single, projected);
+            dst.append(projected);
         }
     }
 
     void store(QDataStream &stream) const
     {
-        stream << transforms.size();
+        stream << qint32(transforms.size());
         foreach (Transform *transform, transforms)
             transform->store(stream);
     }
 
     void load(QDataStream &stream)
     {
-        int numTransforms;
+        qint32 numTransforms;
         stream >> numTransforms;
         while (transforms.size() < numTransforms)
             transforms.append(make(description));

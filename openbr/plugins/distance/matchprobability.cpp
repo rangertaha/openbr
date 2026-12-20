@@ -66,7 +66,7 @@ struct KDE
 
         if (score <= min) return bins.first();
         if (score >= max) return bins.last();
-        const float x = (score-min)/(max-min)*bins.size();
+        const float x = (score-min)/(max-min)*(bins.size()-1);
         const float y1 = bins[floor(x)];
         const float y2 = bins[ceil(x)];
         return y1 + (y2-y1)*(x-floor(x));

@@ -39,8 +39,11 @@ class CatTransform : public UntrainableMetaTransform
         if (src.size() % partitions != 0)
             qFatal("%d partitions does not evenly divide %lld matrices.", partitions, src.size());
         QVector<int> sizes(partitions, 0);
-        for (int i=0; i<src.size(); i++)
+        for (int i=0; i<src.size(); i++) {
+            if (src[i].type() != src.m().type())
+                qFatal("Can't concatenate matrices of different types.");
             sizes[i%partitions] += src[i].total();
+        }
 
         if (!src.empty()) {
             foreach (int size, sizes)
@@ -49,9 +52,10 @@ class CatTransform : public UntrainableMetaTransform
 
         QVector<int> offsets(partitions, 0);
         for (int i=0; i<src.size(); i++) {
-            size_t size = src[i].total() * src[i].elemSize();
+            const Mat m = src[i].isContinuous() ? src[i] : src[i].clone();
+            size_t size = m.total() * m.elemSize();
             int j = i % partitions;
-            memcpy(&dst[j].data[offsets[j]], src[i].ptr(), size);
+            memcpy(&dst[j].data[offsets[j]], m.ptr(), size);
             offsets[j] += size;
         }
     }
